@@ -2,9 +2,7 @@ from tortoise import fields
 from tortoise.models import Model
 
 class UserRole(Model):
-    user = fields.ForeignKeyField("models.User", related_name="user_roles")
-    role = fields.ForeignKeyField("models.Role", related_name="role_users")
+    id = fields.BigIntField(pk=True)
+    user_id = fields.UUIDField(default="", index=True)
+    role_id = fields.IntField(default=0, index=True)
     expire_time = fields.DatetimeField(description="会员过期时间")
-
-    class Meta:
-        unique_together = ('user', 'role')

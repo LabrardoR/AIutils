@@ -7,7 +7,8 @@ class UserRegister(BaseModel):
     username: str
     phone: str
     password: str
-    code: str                       #验证码
+    code: str                   # 验证码
+    invitation_code: Optional[str] = None # 邀请码，可选择
 
 class UserCodeLogin(BaseModel):
     phone: str
@@ -23,7 +24,7 @@ class UserPasswordLogin(BaseModel):
     password: str
 
 class UserUpdate(BaseModel):
-    id: UUID4
+    user_id: UUID4
     username: Optional[str] = None
     phone: Optional[str] = None
     password: Optional[str] = None
@@ -32,7 +33,7 @@ class UserUpdate(BaseModel):
 
 
 class UserResponse(BaseModel):
-    id: UUID4
+    user_id: UUID4
     account: Optional[str] = None
     username: Optional[str] = None
     password: Optional[str] = None
@@ -40,4 +41,5 @@ class UserResponse(BaseModel):
     points: Optional[int] = None
     gender: Optional[int] = None  # 对应数据库中的 smallint
     email: Optional[str] = None
-    is_admin: int
+    identify: int
+    invitation_code: Optional[str] = None

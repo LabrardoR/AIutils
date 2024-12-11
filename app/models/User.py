@@ -1,12 +1,19 @@
 # user.py
+import secrets
+import string
 import uuid
 from datetime import datetime, timedelta
 
 from tortoise.models import Model
 from tortoise import fields
 
+def generate_invitation_code(length=30):
+    # 使用 secrets 生成一个包含字母和数字的随机字符串
+    characters = string.ascii_letters + string.digits  # 可以根据需要增加字符集
+    return ''.join(secrets.choice(characters) for i in range(length))
+
 class User(Model):
-    id = fields.UUIDField(pk=True, default=uuid.uuid4, index=True)
+    user_id = fields.UUIDField(pk=True, default=uuid.uuid4, index=True)
     account = fields.CharField(default="", max_length=100, description="账户")
     username = fields.CharField(default="", max_length=100, description="名称")
     password = fields.CharField(default="", max_length=100, description="密码")
@@ -14,5 +21,5 @@ class User(Model):
     email = fields.CharField(default="", max_length=100)
     gender = fields.SmallIntField(default=0, description="0 为男，1 为女")
     points = fields.BigIntField(default=0, description="积分")
-    roles = fields.ManyToManyField("models.Role", through="models.UserRole", related_name="users")
-    is_admin = fields.SmallIntField(default=0, description="0-不是管理员，1-是管理员")
+    invitation_code = fields.CharField(max_length=30, default=generate_invitation_code, description="邀请码")
+    identify = fields.SmallIntField(default=0, description="0-普通用户，1-一级代理商，2-二级代理商，3-管理员")

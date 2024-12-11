@@ -13,12 +13,6 @@ import uvicorn
 from app.config import mysql_config
 
 
-
-
-# 使用 lifespan 事件处理器
-
-# 创建 FastAPI 应用并传入 lifespan 事件处理器
-
 app = FastAPI()
 app.include_router(api_user, prefix="/user", tags=["用户接口", ])
 app.include_router(api_test, prefix="/test", tags=["测试用的接口，后期会删除",])

@@ -1,11 +1,16 @@
-# role.py
+# purchase.py
+from enum import Enum
+
 from tortoise import fields
 from tortoise.models import Model
 
 class Role(Model):
-    id = fields.IntField(pk=True)
+    role_id = fields.IntField(pk=True)
     name = fields.CharField(max_length=100, unique=True)
-    value = fields.IntField()  # 枚举值
+    value = fields.IntField()  # 售价
 
-    class Meta:
-        unique_together = ('name', 'value')
+class RoleEnum(Enum):
+    ORDINARY_USER = 0
+    VIP_4_0_CHANNEL = 1  # 付费4.0通道
+    VIP_PPT_CHANNEL = 2  # 付费PPT通道
+    # 可以在这里继续扩展其他角色

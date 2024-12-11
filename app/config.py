@@ -17,7 +17,7 @@ mysql_config = {
         },
         'apps': {
             'models': {
-                'models': ['app.models.User','app.models.UserRole','app.models.Role', "aerich.models"],
+                'models': ['app.models.User','app.models.UserRole','app.models.Role','app.models.CAKEY', "aerich.models"],
                 'default_connection': 'default',
             }
         },
@@ -26,7 +26,7 @@ mysql_config = {
     }
 
 
-
+ADMIN_ROLE = 3
 
 
 

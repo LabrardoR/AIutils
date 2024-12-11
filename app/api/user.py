@@ -6,7 +6,7 @@ from app.models.User import User
 from app.schemas.user import UserRegister, UserCodeLogin, UserPasswordLogin, UserReset, UserResponse, UserUpdate
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code
-from app.config import REDIS_USER_REGISTER_CODE, REDIS_USER_LOGIN_CODE, REDIS_USER_RESET_CODE
+from app.config import REDIS_USER_REGISTER_CODE, REDIS_USER_LOGIN_CODE, REDIS_USER_RESET_CODE, ADMIN_ROLE
 import hashlib
 
 # 生成路由对象
@@ -35,6 +35,8 @@ async def register(user_register: UserRegister, response: Response):
     phone = user_register.phone
     password = user_register.password
     code =  user_register.code
+    invitation_code = user_register.invitation_code
+
 
     # 检查信息是否为空
     if not phone:
@@ -46,29 +48,41 @@ async def register(user_register: UserRegister, response: Response):
     if not username:
         username = "用户" + str(phone)
 
+
     # 校验验证码
     await check_code(code, phone, REDIS_USER_REGISTER_CODE)
     # 查找用户
     user = await User.filter(phone = phone).first()
     # 用户存在
     if user:
-
         # 生成 session 信息并设置 Cookie
-        session_id = f"session_{user.id}"  # 可使用更复杂的生成逻辑
+        session_id = f"session_{user.user_id}"  # 可使用更复杂的生成逻辑
         response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
-        return {"message": "用户已存在，已登录", "用户ID": user.id}
+        return {"message": "用户已存在，已登录", "用户ID": user.user_id}
     else:
         # 用户不存在，创建新用户并直接登录
+
+        # 查看邀请码对应的用户
+        # todo 两个人都加积分，假定各加 1000 分
+        # todo 区分一级还是二级代理商
+        add_points = 1000
+        inviting_user = User.filter(invitation_code=invitation_code).first()
+        if inviting_user:
+            # todo 存在问题
+            user_id = inviting_user.user_id
+            result = await User.filter(user_id=user_id).update(points=add_points)
+
         try:
             newUser = await User.create(
                 phone = phone,
                 username = username,
-                password = md5(password)
+                password = md5(password),
+                points = add_points
             )
             # 生成 session 信息并设置 Cookie
-            session_id = f"session_{newUser.id}"  # 可使用更复杂的生成逻辑
+            session_id = f"session_{newUser.user_id}"  # 可使用更复杂的生成逻辑
             response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
-            return {"message": "注册用户成功", "user_id": newUser.id}
+            return {"message": "注册用户成功", "user_id": newUser.user_id}
         except IntegrityError:
             raise HTTPException(status_code=500, detail="用户创建失败，请稍后重试")
 
@@ -88,10 +102,10 @@ async def login(user_login: UserCodeLogin, response: Response):
     await check_code(code, phone, REDIS_USER_LOGIN_CODE)
 
     # 生成 session 信息并设置 Cookie
-    session_id = f"session_{user.id}"  # 可使用更复杂的生成逻辑
+    session_id = f"session_{user.user_id}"  # 可使用更复杂的生成逻辑
     response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
 
-    return {"message": "登录成功", "用户ID": user.id}
+    return {"message": "登录成功", "用户ID": user.user_id}
 
 @api_user.post("/password_login",description="密码登录（输入手机号和账号均可）")
 async def login(user_login: UserPasswordLogin, response: Response):
@@ -111,9 +125,9 @@ async def login(user_login: UserPasswordLogin, response: Response):
         raise HTTPException(status_code=400, detail="账号或密码错误！")
 
     # 生成 session 信息并设置 Cookie
-    session_id = f"session_{user.id}"  # 可使用更复杂的生成逻辑
+    session_id = f"session_{user.user_id}"  # 可使用更复杂的生成逻辑
     response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
-    return {"message": "登录成功", "用户ID": user.id}
+    return {"message": "登录成功", "用户ID": user.user_id}
 
 @api_user.post("/reset_password", description="手机号找回（重置）密码")
 async def reset(user_reset : UserReset):
@@ -163,16 +177,16 @@ async def update_user(request : Request, user_update: UserUpdate, current_user: 
     gender = user_update.gender
     email = user_update.email
 
-    if user_update.id is None:
+    if user_update.user_id is None:
         raise HTTPException(status_code=400, detail="信息有误")
 
     # 验证权限：普通用户只能修改自己的信息
-    if current_user.is_admin != 1:  # 如果当前用户不是管理员
-        if user_update.id != current_user.id:
+    if current_user.identify != ADMIN_ROLE:  # 如果当前用户不是管理员
+        if user_update.user_id != current_user.user_id:
             raise HTTPException(status_code=403, detail="没有权限修改其他用户的信息")
 
     # 查找原用户
-    original_user = await User.filter(id=user_update.id).first()
+    original_user = await User.filter(id=user_update.user_id).first()
     if not original_user:
         raise HTTPException(status_code=404, detail="用户不存在，操作非法")
 
@@ -188,7 +202,7 @@ async def update_user(request : Request, user_update: UserUpdate, current_user: 
         email = original_user.email
 
     # 更新数据库
-    await User.filter(id = user_update.id).update(phone = user_update.phone, username = username, password = md5(user_update.password), gender = user_update.gender, email = user_update.email)
+    await User.filter(id = user_update.user_id).update(phone = user_update.phone, username = username, password = md5(user_update.password), gender = user_update.gender, email = user_update.email)
     updated_user = await get_current_user(request)
     return {
         "message": "用户信息更新成功！",
@@ -204,14 +218,14 @@ async def logout(response: Response):
 @api_user.get("/query_all", description="查询全部用户")
 async def query_all_user(current_user: User = Depends(get_current_user)):
 
-    if current_user.is_admin != 1:
+    if current_user.identify != ADMIN_ROLE:
         raise HTTPException(status_code=403, detail="无管理员权限！")
     user_list = await User.filter().all()
 
     # 通过 Pydantic 模型返回精简后的字段
     return [
         UserResponse(
-            id=user.id,
+            user_id=user.user_id,
             account=user.account,
             username = user.username,
             password = "",
@@ -219,7 +233,7 @@ async def query_all_user(current_user: User = Depends(get_current_user)):
             points=user.points,
             gender=user.gender,
             email=user.email,
-            is_admin=user.is_admin,
+            identify=user.identify,
         )
         for user in user_list
     ]
