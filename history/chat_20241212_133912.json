@@ -1,0 +1,10 @@
+[
+    {
+        "role": "user",
+        "content": "我他妈来了，小子"
+    },
+    {
+        "role": "assistant",
+        "content": "欢迎你！有什么我可以帮忙的吗？"
+    }
+]

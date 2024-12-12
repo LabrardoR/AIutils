@@ -167,3 +167,5 @@ study/
 
 
 secret.py
+
+./app/llm/api.json
