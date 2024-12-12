@@ -1,3 +1,7 @@
+"""
+utils/redis.py
+redis工具类
+"""
 import redis
 
 from app.secret import SERVER_ADDRESS, REDIS_PASSWORD

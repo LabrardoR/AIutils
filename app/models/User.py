@@ -1,4 +1,7 @@
-# user.py
+"""
+models/user.py
+用户实体类
+"""
 import secrets
 import string
 import uuid

@@ -1,4 +1,7 @@
-# 定义 Pydantic 验证模型
+"""
+schemas/purchase.py
+购买相关的数据模型
+"""
 from pydantic import BaseModel, EmailStr, UUID4, field_validator
 from typing import Optional
 

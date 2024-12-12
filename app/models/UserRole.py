@@ -1,3 +1,7 @@
+"""
+models/UserRole.py
+用户身份关联实体类
+"""
 from tortoise import fields
 from tortoise.models import Model
 

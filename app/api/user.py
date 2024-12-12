@@ -1,4 +1,7 @@
-
+"""
+user.py
+存放用户相关接口，如登录注册修改信息等
+"""
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from tortoise.exceptions import IntegrityError
 from tortoise.expressions import Q
@@ -6,7 +9,8 @@ from app.models.User import User
 from app.schemas.user import UserRegister, UserCodeLogin, UserPasswordLogin, UserReset, UserResponse, UserUpdate
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code
-from app.config import REDIS_USER_REGISTER_CODE, REDIS_USER_LOGIN_CODE, REDIS_USER_RESET_CODE, ADMIN_ROLE
+from app.config.db_config import REDIS_USER_REGISTER_CODE, REDIS_USER_LOGIN_CODE, REDIS_USER_RESET_CODE
+from app.config.constant import ADMIN_ROLE
 import hashlib
 
 # 生成路由对象

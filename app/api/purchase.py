@@ -1,4 +1,7 @@
-
+"""
+purchase.py
+购买相关接口，涉及到付款的接口先存在这里（还没完善）
+"""
 from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from app.models.Role import RoleEnum

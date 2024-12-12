@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from tortoise.contrib.fastapi import register_tortoise
 
+from app.api.purchase import api_pay
 from app.api.user import api_user
 
 from app.api.api_test import api_test
@@ -10,13 +11,15 @@ from app.api.api_test import api_test
 import uvicorn
 
 
-from app.config import mysql_config
+from app.config.db_config import mysql_config
 
 
 app = FastAPI()
 app.include_router(api_user, prefix="/user", tags=["用户接口", ])
-app.include_router(api_test, prefix="/test", tags=["测试用的接口，后期会删除",])
 
+app.include_router(api_pay, prefix="/pay", tags=["支付相关接口"])
+
+# app.include_router(api_test, prefix="/test", tags=["测试接口，后期会删除",])
 # 初始化 Tortoise ORM
 register_tortoise(
     app,

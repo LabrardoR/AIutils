@@ -1,4 +1,7 @@
-# purchase.py
+""""
+models/Role.py
+角色（VIP）实体类
+"""
 from enum import Enum
 
 from tortoise import fields

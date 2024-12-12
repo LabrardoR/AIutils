@@ -1,5 +1,7 @@
-# CAKEY.py
-# 卡密
+"""
+CAKEY.py
+卡密
+"""
 import secrets
 import string
 from tortoise import fields

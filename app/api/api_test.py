@@ -1,4 +1,7 @@
-
+"""
+api_test.py
+测试用的接口，生产环境会删除
+"""
 
 from fastapi import APIRouter, File, UploadFile, Depends, HTTPException
 import os

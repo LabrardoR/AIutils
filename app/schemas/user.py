@@ -1,4 +1,7 @@
-# 定义 Pydantic 验证模型
+"""
+schemas/user.py
+用户相关的数据模型
+"""
 from pydantic import BaseModel, EmailStr, UUID4
 from typing import Optional
 
