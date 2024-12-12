@@ -5,7 +5,7 @@ from . import ChatStrategy
 
 class ZhipuChat(ChatStrategy):
     def __init__(self):
-        with open('./api.json', 'r') as f:
+        with open('app/llm/api.json', 'r') as f:
             api_data = json.load(f)
             self.api_key = api_data['zhipu_api']
 
