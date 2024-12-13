@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from tortoise.contrib.fastapi import register_tortoise
-
+from fastapi.middleware.cors import CORSMiddleware
 from app.api.purchase import api_pay
 from app.api.user import api_user
 
@@ -18,6 +18,15 @@ app = FastAPI()
 app.include_router(api_user, prefix="/user", tags=["用户接口", ])
 
 app.include_router(api_pay, prefix="/pay", tags=["支付相关接口"])
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # 允许所有来源
+    allow_credentials=True,
+    allow_methods=["*"],  # 允许所有方法
+    allow_headers=["*"],  # 允许所有头
+)
 
 # app.include_router(api_test, prefix="/test", tags=["测试接口，后期会删除",])
 # 初始化 Tortoise ORM
