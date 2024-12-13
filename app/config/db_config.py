@@ -32,3 +32,6 @@ mysql_config = {
 REDIS_USER_REGISTER_CODE = 'user:register:code:'
 REDIS_USER_LOGIN_CODE = 'user:login:code:'
 REDIS_USER_RESET_CODE = 'user:reset:code:'
+REDIS_AI_CHAT_SELECTED_TYPE = 'ai:chat:type:' # 选择的语言模型
+REDIS_AI_CHAT_NEW_DIALOGUE = 'ai:chat:new:dialogue:'# 创建新对话
+REDIS_AI_CHAT_DIALOGUE_NAME = 'ai:chat:dialogue:name:'

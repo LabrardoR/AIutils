@@ -4,22 +4,18 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="">
+    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="修改文档">
+      <change beforePath="$PROJECT_DIR$/.idea/AIutils.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/AIutils.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/api_test.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/api_test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/role.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/purchase.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/api/purchase.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/purchase.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/api/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/config.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/CAKEY.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/CAKEY.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/Role.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/Role.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/User.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/User.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/UserRole.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/UserRole.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/config/db_config.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/config/db_config.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/schemas/purchase.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/schemas/purchase.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/schemas/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/schemas/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/redis.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/redis.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/tokens/tokens_usage.json" beforeDir="false" afterPath="$PROJECT_DIR$/app/tokens/tokens_usage.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/utils/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/verification_code.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/verification_code.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/history/chat_20241212_133533.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/history/chat_20241212_133912.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/llm_use.py" beforeDir="false" afterPath="$PROJECT_DIR$/llm_use.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
     </list>
@@ -36,6 +32,11 @@
     </option>
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="master" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
@@ -62,35 +63,61 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Python.alipay_config.executor&quot;: &quot;Run&quot;,
-    &quot;Python.apitest.executor&quot;: &quot;Run&quot;,
-    &quot;Python.main.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/headhead/Desktop/code/project/AIutils&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Python.alipay_config.executor": "Run",
+    "Python.apitest.executor": "Run",
+    "Python.llm_use.executor": "Run",
+    "Python.main.executor": "Debug",
+    "Python.user.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "git-widget-placeholder": "lsd-branch",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/headhead/Desktop/code/project/AIutils",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;DatabaseDriversLRU&quot;: [
-      &quot;mysql&quot;
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "mysql"
     ]
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\headhead\Desktop\code\project\AIutils\app\utils" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\app" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils" />
     </key>
   </component>
-  <component name="RunManager">
+  <component name="RunManager" selected="Python.main">
+    <configuration name="llm_use" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="AIutils" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/llm_use.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="main" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="AIutils" />
       <option name="ENV_FILES" value="" />
@@ -117,6 +144,10 @@
     <recent_temporary>
       <list>
         <item itemvalue="Python.main" />
+        <item itemvalue="Python.llm_use" />
+        <item itemvalue="Python.main" />
+        <item itemvalue="Python.main" />
+        <item itemvalue="Python.main" />
       </list>
     </recent_temporary>
   </component>
@@ -139,7 +170,9 @@
       <workItem from="1733905946723" duration="9507000" />
       <workItem from="1733916489694" duration="14089000" />
       <workItem from="1733930612247" duration="1896000" />
-      <workItem from="1733976657762" duration="11296000" />
+      <workItem from="1733976657762" duration="15982000" />
+      <workItem from="1734013949775" duration="2901000" />
+      <workItem from="1734081164473" duration="18867000" />
     </task>
     <task id="LOCAL-00001" summary="完成用户登录、注册、注销、修改信息、找回密码部分">
       <option name="closed" value="true" />
@@ -157,7 +190,23 @@
       <option name="project" value="LOCAL" />
       <updated>1733930933127</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="正在完成支付功能。为代码新增注释和文档说明">
+      <option name="closed" value="true" />
+      <created>1734007018362</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1734007018362</updated>
+    </task>
+    <task id="LOCAL-00004" summary="修改文档">
+      <option name="closed" value="true" />
+      <created>1734007043212</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1734007043212</updated>
+    </task>
+    <option name="localTasksCounter" value="5" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -196,11 +245,15 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="完成用户登录、注册、注销、修改信息、找回密码部分" />
     <MESSAGE value="购买VIP、购买积分的接口已经开发部分；裂变及返佣功能开发中；代理商返佣机制已经预留好位置" />
-    <option name="LAST_COMMIT_MESSAGE" value="购买VIP、购买积分的接口已经开发部分；裂变及返佣功能开发中；代理商返佣机制已经预留好位置" />
+    <MESSAGE value="正在完成支付功能。为代码新增注释和文档说明" />
+    <MESSAGE value="修改文档" />
+    <option name="LAST_COMMIT_MESSAGE" value="修改文档" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/AIutils$user.coverage" NAME="user Coverage Results" MODIFIED="1734085091895" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app/api" />
+    <SUITE FILE_PATH="coverage/AIutils$llm_use.coverage" NAME="llm_use Coverage Results" MODIFIED="1734090969454" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/AIutils$alipay_config.coverage" NAME="alipay_config Coverage Results" MODIFIED="1733976114738" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app/config" />
     <SUITE FILE_PATH="coverage/AIutils$apitest.coverage" NAME="apitest Coverage Results" MODIFIED="1733927694752" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/test" />
-    <SUITE FILE_PATH="coverage/AIutils$main.coverage" NAME="main Coverage Results" MODIFIED="1733921683491" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/AIutils$main.coverage" NAME="main Coverage Results" MODIFIED="1734099685367" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>
 </project>
