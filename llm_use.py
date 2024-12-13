@@ -19,13 +19,24 @@ class Pipeline:
             self.create_history_file()  # 如果没有选择记忆文件，则创建新的历史文件
         while True:
             self.select_model()  # 每次运行时选择模型
+            output_mode = self.select_output_mode()  # 选择输出方式
             my_msg = input("我：")
             self.messages.append({"role": "user", "content": my_msg})
-            AI_msg, tokens = self.chat_strategy.chat(self.messages, self.model)  # 传递模型参数并接收 tokens
-            print("AI：", AI_msg)
+            if output_mode == "1":
+                AI_msg, tokens = self.chat_strategy.chat(self.messages, self.model)  # 传递模型参数并接收 tokens
+            else:
+                AI_msg, tokens = self.chat_strategy.stream_chat(self.messages, self.model)  # 使用流式输出
+            print("\nAI：", AI_msg)
             self.messages.append({"role": "assistant", "content": AI_msg})
             self.record_tokens(tokens)  # 记录 tokens
             self.update_history_file()  # 更新历史文件
+
+    def select_output_mode(self):
+        output_mode = input("选择输出方式 (1: 普通输出, 2: 流式输出): ")
+        if output_mode not in ["1", "2"]:
+            print("无效的选择，默认使用普通输出")
+            output_mode = "1"
+        return output_mode
 
     def select_memory(self):
         use_memory = input("是否使用记忆功能 (y/n): ")
