@@ -70,7 +70,7 @@ async def register(user_register: UserRegister, response: Response):
         # todo 两个人都加积分，假定各加 1000 分
         # todo 区分一级还是二级代理商
         add_points = 1000
-        inviting_user = User.filter(invitation_code=invitation_code).first()
+        inviting_user = await User.filter(invitation_code=invitation_code).first()
         if inviting_user:
             # todo 存在问题
             user_id = inviting_user.user_id
