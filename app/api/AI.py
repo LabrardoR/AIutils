@@ -9,6 +9,7 @@ from typing import Optional
 
 from anyio import current_time
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
+from fastapi.responses import StreamingResponse
 from openai import files
 from tortoise import Tortoise
 
@@ -120,15 +121,18 @@ async def send_message(send_message_request : SendMessageRequest, request: Reque
 
     phone = current_user.phone
     print(phone)
-    result = Send(type, message, phone, str(current_user.user_id))
-    return result
+
+    if send_message_request.stream:
+        async def stream_response():
+            async for chunk in Send(type, message, phone, str(current_user.user_id), stream=True):
+                if chunk is not None:
+                    yield chunk
+        return StreamingResponse(stream_response(), media_type="text/event-stream")
+    else:
+        result = Send(type, message, phone, str(current_user.user_id))
+        return result
 
 
 # @api_ai.post("/start_chat", description="传入语言模型、是否启动记忆功能、记忆文件编号三个参数直接开始对话")
 # async def start_chat(start_chat_request : StartChatRequest, request: Request, current_user: User = Depends(get_current_user)):
 #     return {" "}
-
-
-
-
-

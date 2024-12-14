@@ -10,7 +10,7 @@ class StartChatRequest(BaseModel):
 
 class SendMessageRequest(BaseModel):
     message: Optional[str] = None #发送的文字信息
-
+    stream: Optional[bool] = False # 是否流式，False默认非流式，True默认流式
 class NewDialogueRequest(BaseModel):
     select: int
     file_name: Optional[str] = None

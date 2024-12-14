@@ -14,6 +14,8 @@ redis_client = get_redis()
 
 
 async def get_current_user(request: Request):
+    # session_id = "fuck_1"
+
     session_id = request.cookies.get("session_id")
     if not session_id:
         raise HTTPException(status_code=401, detail="未登录")
@@ -23,6 +25,7 @@ async def get_current_user(request: Request):
     user = await User.filter(user_id=user_id).first()
     if not user:
         raise HTTPException(status_code=401, detail="会话无效，请重新登录")
+    # user = User()
 
     return user
 
