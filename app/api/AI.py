@@ -106,6 +106,33 @@ async def get_dialogue(file_name: str, current_user: User = Depends(get_current_
     # 返回文件内容
     return {"file_name": file_name, "content": content}
 
+@api_ai.get("/delete_dialogue/{file_name}", description="删除当前用户某一历史会话")
+async def delete_dialogue(file_name: str, current_user: User = Depends(get_current_user)):
+    # 获取当前用户手机号
+    phone = current_user.phone
+    history_dir = './history'  # 假设历史文件存储在 history 目录下
+
+    # 检查文件名是否以当前手机号开头
+    if not file_name.split('_')[0] == str(phone):
+        raise HTTPException(status_code=403, detail="无权访问该文件")
+
+    # 构建文件路径
+    file_path = os.path.join(history_dir, file_name)
+
+    # 检查文件是否存在
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="文件不存在")
+
+    try:
+        # 彻底删除该文件
+        os.remove(file_path)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"删除文件失败: {str(e)}")
+
+    # 返回响应信息
+    return {"message": f"会话 {file_name} 已成功删除"}
+
+
 @api_ai.post("/send_message", description="向AI提问")
 async def send_message(send_message_request : SendMessageRequest, request: Request,current_user: User = Depends(get_current_user)):
     message = send_message_request.message
@@ -121,7 +148,7 @@ async def send_message(send_message_request : SendMessageRequest, request: Reque
     phone = current_user.phone
     print(phone)
     result = Send(type, message, phone, str(current_user.user_id))
-    return result
+    return {"response" : result}
 
 
 # @api_ai.post("/start_chat", description="传入语言模型、是否启动记忆功能、记忆文件编号三个参数直接开始对话")
