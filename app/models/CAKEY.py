@@ -1,6 +1,6 @@
 """
 CAKEY.py
-卡密
+卡密 -> 积分型
 """
 import secrets
 import string

@@ -5,11 +5,13 @@ user.py
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from tortoise.exceptions import IntegrityError
 from tortoise.expressions import Q
+from urllib3 import request
+
 from app.models.User import User
 from app.schemas.user import UserRegister, UserCodeLogin, UserPasswordLogin, UserReset, UserResponse, UserUpdate
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code
-from app.config.db_config import REDIS_USER_REGISTER_CODE, REDIS_USER_LOGIN_CODE, REDIS_USER_RESET_CODE
+from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_USER_LOGIN_CODE, REDIS_USER_RESET_CODE
 from app.config.constant import ADMIN_ROLE
 import hashlib
 
@@ -109,7 +111,8 @@ async def login(user_login: UserCodeLogin, response: Response):
     session_id = f"session_{user.user_id}"  # 可使用更复杂的生成逻辑
     response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
 
-    return {"message": "登录成功", "用户ID": user.user_id}
+    user.password =""
+    return {"message": "登录成功", "data": user}
 
 @api_user.post("/password_login",description="密码登录（输入手机号和账号均可）")
 async def login(user_login: UserPasswordLogin, response: Response):
@@ -131,7 +134,8 @@ async def login(user_login: UserPasswordLogin, response: Response):
     # 生成 session 信息并设置 Cookie
     session_id = f"session_{user.user_id}"  # 可使用更复杂的生成逻辑
     response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
-    return {"message": "登录成功", "用户ID": user.user_id}
+    user.password = ""
+    return {"message": "登录成功", "data": user}
 
 @api_user.post("/reset_password", description="手机号找回（重置）密码")
 async def reset(user_reset : UserReset):

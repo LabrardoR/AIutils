@@ -30,6 +30,7 @@ app.include_router(api_pay, prefix="/pay", tags=["支付相关接口"])
 
 app.include_router(api_ai, prefix="/ai", tags=["AI相关接口"])
 
+app.include_router(api_test, prefix="/test", tags=["测试接口，后期会删除",])
 
 app.add_middleware(
     CORSMiddleware,
@@ -39,7 +40,7 @@ app.add_middleware(
     allow_headers=["*"],  # 允许所有头
 )
 
-# app.include_router(api_test, prefix="/test", tags=["测试接口，后期会删除",])
+
 # 初始化 Tortoise ORM
 register_tortoise(
     app,
@@ -55,7 +56,7 @@ async def root():
 
 @app.get("/")
 async def get():
-    with open("app/templates/index.html", "r", encoding='utf-8') as f:
+    with open("templates/index.html", "r", encoding='utf-8') as f:
         html_content = f.read()
     return HTMLResponse(content=html_content, status_code=200)
 
