@@ -14,4 +14,4 @@ class CAKEY_VIP(Model):
     type = fields.IntField(default=0, description="哪一类型的VIP")
     days = fields.IntField(default=0, description="VIP有效时长，单位：天")
     created_time = fields.DatetimeField(auto_now_add=True, description="卡密创建时间")  # 创建时间
-    used_time = fields.DatetimeField(null=True, description="卡密使用时间")
+    used_time = fields.DatetimeField(auto_now_add=True, description="卡密使用时间")

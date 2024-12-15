@@ -1,7 +1,8 @@
 from pathlib import Path
 from fastapi.responses import StreamingResponse
 from typing import AsyncGenerator
-from app.config.constant import REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_NEW_DIALOGUE, REDIS_AI_CHAT_TOKEN_CONSUMPTION
+from app.config.constant import REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_NEW_DIALOGUE, \
+    REDIS_AI_CHAT_TOKEN_CONSUMPTION, LargeLanguageModelEnum
 from app.llm import ChatStrategy
 from app.llm.strategy import ChatStrategySelector
 import json
@@ -9,6 +10,7 @@ import os
 import datetime
 from fastapi import Request
 from app.models import User
+from app.models.Role import RoleEnum
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user
 from typing import Union, Generator
@@ -24,14 +26,14 @@ class Pipeline:
         self.memory = []  # 添加记忆属性
 
     async def run(self, type, message, phone, user_id, stream: bool = False):
-        '''
+        """
         Args:
             type: 语言模型
             message: 用户消息
             phone: 用户手机号
             user_id: 用户id
             stream: 是否流式，False默认非流式，True默认流式
-        '''
+        """
         # 检查是否加载记忆
         self.select_memory(user_id)
 
@@ -63,7 +65,7 @@ class Pipeline:
         # 更新历史文件，保存AI响应
         self.update_history_file()
 
-        self.record_tokens(used_tokens)
+        self.record_tokens(user_id, used_tokens)
         print("used_tokens: " + str(used_tokens))
 
     def select_memory(self, user_id):
@@ -78,11 +80,6 @@ class Pipeline:
         result = redis_client.get(REDIS_AI_CHAT_NEW_DIALOGUE + str(user_id))
         print("result:" + str(result))
         if result == '0':
-            use_memory = 'y'
-        else:
-            use_memory = 'n'
-
-        if use_memory.lower() == 'y':
             # 获取当前选择的对话文件名
             if selected_file and selected_file.endswith('.json'):  # 确保文件名有效
                 # 更新对话名称为选择的文件
@@ -112,8 +109,7 @@ class Pipeline:
                 print("警告：Redis中没有找到对话名称")
                 self.memory = []
                 return
-
-            print("llm_user: file_name: " + file_name)
+            # print("llm_user: file_name: " + file_name)
 
             # 确保使用正确的文件名
             selected_file = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(user_id))
@@ -209,31 +205,34 @@ class Pipeline:
             {"role": "user", "content": user_msg}
         ]
         return self.messages
+    # todo 记录 token
+    def record_tokens(self, user_id : str, tokens : int):
+        # 查看用户使用的语言模型
+        language_model = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(user_id))
+        if not language_model or language_model == '1':
+            language_model = "gpt_4o_mini"
+        elif language_model == '0':
+            language_model = "gpt_3_5_turbo"
+        # 查看之前是否记录过 token
+        result = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id))
 
-    def record_tokens(self, tokens):
-        tokens_file = './app/tokens/tokens_usage.json'
-        if os.path.exists(tokens_file):
-            with open(tokens_file, 'r') as f:
-                data = json.load(f)
+        # 没记录过
+        if not result:
+            redis_client.set(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id), tokens)
+        # 记录过
         else:
-            data = []
-
-        data.append({"tokens": tokens})
-
-        with open(tokens_file, 'w') as f:
-            json.dump(data, f, ensure_ascii=False, indent=4)
+            result = int(result)
+            redis_client.set(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id), tokens + result)
 
 
 async def Send(type : str, message : str, phone : str, user_id : str, stream: bool = False) -> Union[str, Generator[str, None, None]]:
-    # todo chat_type = input("选择聊天类型 (1: OpenAI, 2: Zhipu): ")
+    # 选择聊天类型 (1: OpenAI, 2: Zhipu)
     chat_type = "1"
     if chat_type == "1":
         strategy_type = "OpenAIChat"
     elif chat_type == "2":
         strategy_type = "ZhipuChat"
-    else:
-        print("无效的选择，默认使用 OpenAI")
-        strategy_type = "OpenAIChat"
+
 
     config = {
         "openai": {"enable": chat_type == "1"},
@@ -243,12 +242,6 @@ async def Send(type : str, message : str, phone : str, user_id : str, stream: bo
     selector = ChatStrategySelector(config)
     chat_strategy = selector.select_strategy(strategy_type)
     pipeline = Pipeline(chat_strategy)
-    # return pipeline.run(type, message, phone, user_id, stream)
 
     async for chunk in pipeline.run(type, message, phone, user_id, stream):
         yield chunk
-
-
-
-if __name__ == "__main__":
-    Send('2', "你是什么语言模型")

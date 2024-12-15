@@ -20,4 +20,4 @@ class CAKEY(Model):
     is_used = fields.SmallIntField(default=0, description="默认为0-未使用，1-已使用")
     value = fields.IntField(description="面额")
     created_time = fields.DatetimeField(auto_now_add=True, description="卡密创建时间")  # 创建时间
-    used_time = fields.DatetimeField(null=True, description="卡密使用时间")
+    used_time = fields.DatetimeField(auto_now_add=True, description="卡密使用时间")

@@ -5,6 +5,7 @@ AI.py
 import json
 import os
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Optional
 
 from anyio import current_time
@@ -13,8 +14,9 @@ from fastapi.responses import StreamingResponse
 from openai import files
 from tortoise import Tortoise
 from fastapi import APIRouter, HTTPException, Depends, Request
+from zhipuai.core import is_file_content
 
-from app.config.db_config import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, REDIS_AI_CHAT_DIALOGUE_NAME
+from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, REDIS_AI_CHAT_DIALOGUE_NAME
 from app.models.CAKEY import CAKEY
 from app.models.Role import RoleEnum
 from app.models.User import User
@@ -23,7 +25,7 @@ from app.schemas.AI import StartChatRequest, SendMessageRequest, NewDialogueRequ
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code
 from app.schemas.purchase import PurchaseVIPRequest, PurchasePointsRequest, CAKEYRequest
-from llm_use import Send
+from app.utils.llm_use import Send
 
 # 生成路由对象
 api_ai = APIRouter()
@@ -41,14 +43,15 @@ async def get_ai_type(type : int, request: Request, current_user: User = Depends
     result = redis_client.set(REDIS_AI_CHAT_SELECTED_TYPE + str(current_user.user_id), type)
     return {"message": "设置语言模型成功！"}
 
-
-
 @api_ai.post("/new_dialogue", description="是否创建新会话，select==0不创建，==1创建，如果使用旧会话，需要传入旧会话名称")
 async def get_memory(new_dialogue_request : NewDialogueRequest, request : Request, current_user: User = Depends(get_current_user)):
     select = new_dialogue_request.select
     file_name = new_dialogue_request.file_name
-    # todo 检验该会话是否合法
+
+
     if select == 0: # 不创建新会话
+        # 检查文件是否合法
+        file_path = await is_file_exist(current_user.phone, file_name)
         if file_name is None:
             raise HTTPException(status_code=400, detail="需要传入会话名称")
         # 将 0（使用旧会话）写入Redis
@@ -56,12 +59,10 @@ async def get_memory(new_dialogue_request : NewDialogueRequest, request : Reques
         # 将会话名称写入 Redis
         result2 = redis_client.set(REDIS_AI_CHAT_DIALOGUE_NAME + str(current_user.user_id), file_name)
         return {"message" : "不创建新会话"}
-    if select == 1: # 创建新对话
+    else: # 创建新对话
         result = redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(current_user.user_id), 1)
         return {"message" : "创建新会话"}
-    else:
-        result = redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(current_user.user_id), 1)
-        return {"message": "创建新会话"}
+
 
 @api_ai.get("/get_dialogue_list", description="获取所有历史会话列表")
 async def get_all_dialogues(current_user: User = Depends(get_current_user)):
@@ -86,18 +87,8 @@ async def get_all_dialogues(current_user: User = Depends(get_current_user)):
 async def get_dialogue(file_name: str, current_user: User = Depends(get_current_user)):
     # 获取当前用户手机号
     phone = current_user.phone
-    history_dir = './history'  # 假设历史文件存储在 history 目录下
 
-    # 检查文件名是否以当前手机号开头
-    if not file_name.split('_')[0] == str(phone):
-        raise HTTPException(status_code=403, detail="无权访问该文件")
-
-    # 构建文件路径
-    file_path = os.path.join(history_dir, file_name)
-
-    # 检查文件是否存在
-    if not os.path.exists(file_path):
-        raise HTTPException(status_code=404, detail="文件不存在")
+    file_path = await is_file_exist(phone, file_name)
 
     # 读取文件内容
     try:
@@ -114,7 +105,7 @@ async def delete_dialogue(file_name: str, current_user: User = Depends(get_curre
     # 获取当前用户手机号
     phone = current_user.phone
     history_dir = Path(__file__).resolve().parent.parent.parent / 'history'  # 使用 pathlib 获取 history 目录
-    file_path = await file_is_exist(phone, file_name)
+    file_path = await is_file_exist(phone, file_name)
 
     try:
         # 彻底删除该文件
@@ -127,7 +118,7 @@ async def delete_dialogue(file_name: str, current_user: User = Depends(get_curre
 
 
 
-@api_ai.post("/send_message", description="向AI提问（非流式输出）")
+@api_ai.post("/send_message", description="向AI提问")
 async def send_message(send_message_request : SendMessageRequest, request: Request,current_user: User = Depends(get_current_user)):
     message = send_message_request.message
     if message is None:
@@ -153,68 +144,13 @@ async def send_message(send_message_request : SendMessageRequest, request: Reque
     result = Send(type, message, phone, str(current_user.user_id))
     return {"response" : result}
 
-@api_ai.post("/send_message_stream", description="向AI提问（流式输出）")
-async def send_message_stream(send_message_request : SendMessageRequest, request: Request,current_user: User = Depends(get_current_user)):
-    message = send_message_request.message
-    phone = current_user.phone
-
-    if message is None:
-        raise HTTPException(status_code=400, detail="信息不得为空！")
-
-    type = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(current_user.user_id))
-    # 如果未设置，默认将语言模型设为 "1"
-    if not type:
-        type = "1"
-
-    return Send(type, message, phone, str(current_user.user_id))
 
 
 
 
 
-@api_ai.post("/chat/stream")
-async def stream_chat(send_message_request: SendMessageRequest, current_user: User = Depends(get_current_user)):
-    message = send_message_request.message
-    if message is None:
-        raise HTTPException(status_code=400, detail="信息不得为空！")
 
-    type = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(current_user.user_id))
-    if not type:
-        type = "1"  # 默认使用 OpenAI
-
-    # 创建消息
-    messages = [{"role": "user", "content": message}]
-
-    # 使用 OpenAIChat
-    chat_strategy = OpenAIChat()
-
-    return StreamingResponse(
-        generate_stream_response(chat_strategy, messages),
-        media_type="text/event-stream"
-    )
-
-async def generate_stream_response(chat_strategy, messages):
-    """流式响应"""
-    try:
-        response = chat_strategy.client.chat.completions.create(
-            model="gpt-3.5-turbo",
-            messages=messages,
-            stream=True
-        )
-        for chunk in response:
-            content = chunk.choices[0].delta.content
-            if content:
-                yield f"data: {json.dumps({'content': content, 'done': False})}\n\n"
-
-        # 发送完成标志
-        yield f"data: {json.dumps({'content': '', 'done': True})}\n\n"
-    except Exception as e:
-        yield f"data: {json.dumps({'error': str(e)})}\n\n"
-
-
-
-
-async def file_is_exist(phone : str, file_name : str):
+async def is_file_exist(phone : str, file_name : str):
     history_dir = './history'  # 假设历史文件存储在 history 目录下
     # 检查文件名是否以当前手机号开头
     if not file_name.split('_')[0] == str(phone):
@@ -229,7 +165,3 @@ async def file_is_exist(phone : str, file_name : str):
     return file_path
 
 
-
-# @api_ai.post("/start_chat", description="传入语言模型、是否启动记忆功能、记忆文件编号三个参数直接开始对话")
-# async def start_chat(start_chat_request : StartChatRequest, request: Request, current_user: User = Depends(get_current_user)):
-#     return {" "}
