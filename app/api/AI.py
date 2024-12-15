@@ -4,24 +4,34 @@ AI.py
 """
 import json
 import os
-from pathlib import Path
+from datetime import datetime, timedelta
+from typing import Optional
 
+from anyio import current_time
+from fastapi import APIRouter, HTTPException, Depends, Request, Response
+from fastapi.responses import StreamingResponse
+from openai import files
+from tortoise import Tortoise
 from fastapi import APIRouter, HTTPException, Depends, Request
 
-from fastapi.responses import StreamingResponse
-from app.config.constant import REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, REDIS_AI_CHAT_DIALOGUE_NAME
-from app.llm.openai_chat import OpenAIChat
+from app.config.db_config import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, REDIS_AI_CHAT_DIALOGUE_NAME
+from app.models.CAKEY import CAKEY
+from app.models.Role import RoleEnum
 from app.models.User import User
-from app.schemas.AI import SendMessageRequest, NewDialogueRequest
+from app.models.UserRole import UserRole
+from app.schemas.AI import StartChatRequest, SendMessageRequest, NewDialogueRequest
 from app.utils.redis import get_redis
-from app.utils.user import get_current_user
-from app.utils.llm_use import Send
+from app.utils.user import get_current_user, get_code, check_code
+from app.schemas.purchase import PurchaseVIPRequest, PurchasePointsRequest, CAKEYRequest
+from llm_use import Send
 
 # 生成路由对象
 api_ai = APIRouter()
 
 redis_client = get_redis()
 
+#    # 存储验证码到Redis中
+#    result = redis_client.set(REDIS_PATH + phone, str(code), ex=300)  # 过期时间五分钟
 
 @api_ai.get("/set_type/{type}", description="选择语言模型，目前规定只能选择数字1和2，分别为4o-mini和3.5-turbo")
 async def get_ai_type(type : int, request: Request, current_user: User = Depends(get_current_user)):
@@ -76,9 +86,18 @@ async def get_all_dialogues(current_user: User = Depends(get_current_user)):
 async def get_dialogue(file_name: str, current_user: User = Depends(get_current_user)):
     # 获取当前用户手机号
     phone = current_user.phone
+    history_dir = './history'  # 假设历史文件存储在 history 目录下
+
+    # 检查文件名是否以当前手机号开头
+    if not file_name.split('_')[0] == str(phone):
+        raise HTTPException(status_code=403, detail="无权访问该文件")
+
+    # 构建文件路径
+    file_path = os.path.join(history_dir, file_name)
 
     # 检查文件是否存在
-    file_path = await file_is_exist(phone, file_name)
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="文件不存在")
 
     # 读取文件内容
     try:
@@ -120,6 +139,17 @@ async def send_message(send_message_request : SendMessageRequest, request: Reque
         type = "1"
 
     phone = current_user.phone
+    print(phone)
+
+    if send_message_request.stream:
+        async def stream_response():
+            async for chunk in Send(type, message, phone, str(current_user.user_id), stream=True):
+                if chunk is not None:
+                    yield chunk
+        return StreamingResponse(stream_response(), media_type="text/event-stream")
+    else:
+        result = Send(type, message, phone, str(current_user.user_id))
+        return result
     result = Send(type, message, phone, str(current_user.user_id))
     return {"response" : result}
 
@@ -154,10 +184,10 @@ async def stream_chat(send_message_request: SendMessageRequest, current_user: Us
 
     # 创建消息
     messages = [{"role": "user", "content": message}]
-   
+
     # 使用 OpenAIChat
     chat_strategy = OpenAIChat()
-   
+
     return StreamingResponse(
         generate_stream_response(chat_strategy, messages),
         media_type="text/event-stream"
@@ -203,4 +233,3 @@ async def file_is_exist(phone : str, file_name : str):
 # @api_ai.post("/start_chat", description="传入语言模型、是否启动记忆功能、记忆文件编号三个参数直接开始对话")
 # async def start_chat(start_chat_request : StartChatRequest, request: Request, current_user: User = Depends(get_current_user)):
 #     return {" "}
-
