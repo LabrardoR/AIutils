@@ -20,7 +20,7 @@ mysql_config = {
         },
         'apps': {
             'models': {
-                'models': ['app.models.User','app.models.UserRole','app.models.Role','app.models.CAKEY', "aerich.models"],
+                'models': ['app.models.User','app.models.UserRole','app.models.Role','app.models.CAKEY', 'app.models.CAKEY_VIP', "aerich.models"],
                 'default_connection': 'default',
             }
         },
@@ -28,10 +28,3 @@ mysql_config = {
         'time_zone': 'Asia/Shanghai'
     }
 
-# 用于在 Redis 中区分存储的数据是属于哪一业务
-REDIS_USER_REGISTER_CODE = 'user:register:code:'
-REDIS_USER_LOGIN_CODE = 'user:login:code:'
-REDIS_USER_RESET_CODE = 'user:reset:code:'
-REDIS_AI_CHAT_SELECTED_TYPE = 'ai:chat:type:' # 选择的语言模型
-REDIS_AI_CHAT_NEW_DIALOGUE = 'ai:chat:new:dialogue:'# 创建新对话
-REDIS_AI_CHAT_DIALOGUE_NAME = 'ai:chat:dialogue:name:'

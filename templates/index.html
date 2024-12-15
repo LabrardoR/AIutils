@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        #chat { max-width: 600px; margin: 0 auto; }
+        .message { margin: 10px 0; }
+        .user { color: blue; }
+        .ai { color: green; }
+    </style>
+</head>
+<body>
+    <div id="chat">
+        <div>
+            <label for="message">输入消息:</label>
+            <input id="message" type="text" />
+            <button onclick="sendMessage()">发送</button>
+        </div>
+        <div id="messages"></div>
+    </div>
+
+    <script>
+        const server_url = 'http://127.0.0.1:8000';
+
+        async function readChatbotReply(url, data = {}, func) {
+            const response = await fetch(server_url + url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json;charset=UTF-8',
+                },
+                body: JSON.stringify(data)
+            });
+
+            const readableStream = response.body;
+            if (readableStream) {
+                const reader = readableStream.getReader();
+                let first = true;
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) {
+                        break;
+                    }
+
+                    const chunkValue = new TextDecoder().decode(value);
+                    func(first, chunkValue);
+                    first = false;
+                }
+                reader.releaseLock();
+            }
+        }
+
+        function sendMessage() {
+            const messageInput = document.getElementById('message');
+            const message = messageInput.value.trim();
+            if (message === '') return;
+
+            const messagesDiv = document.getElementById('messages');
+            const userMessageDiv = document.createElement('div');
+            userMessageDiv.className = 'message user';
+            userMessageDiv.textContent = `我: ${message}`;
+            messagesDiv.appendChild(userMessageDiv);
+
+            readChatbotReply('/chat', { content: message }, (first, chunkValue) => {
+                if (first) {
+                    const aiMessageDiv = document.createElement('div');
+                    aiMessageDiv.className = 'message ai';
+                    aiMessageDiv.id = 'ai-message';
+                    aiMessageDiv.textContent = 'AI: ';
+                    messagesDiv.appendChild(aiMessageDiv);
+                }
+                const aiMessageDiv = document.getElementById('ai-message');
+                aiMessageDiv.textContent += chunkValue;
+            });
+
+            messageInput.value = '';
+        }
+    </script>
+</body>
+</html>

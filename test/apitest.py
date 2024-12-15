@@ -1,24 +1,18 @@
-import sys
-from typing import Type, Any, Union
+from enum import Enum
 
-from app.models.Role import RoleEnum
+class RoleEnum(Enum):
+    ORDINARY_USER = 0
+    VIP_4_0_CHANNEL = 1  # 付费4.0通道
+    VIP_PPT_CHANNEL = 2  # 付费PPT通道
 
-print(sys.version)
+# 已知值
+value = 1
 
+# 通过值获取枚举项
+try:
+    role = RoleEnum(value)  # 枚举类的实例化
+    print(role.name)  # 输出：VIP_4_0_CHANNEL
+except ValueError:
+    print("没有匹配的枚举值")
 
-def get_role_from_value(role_value: int) -> Union[RoleEnum, None]:
-    """
-    根据传入的role_value返回对应的RoleEnum枚举项。
-
-    :param role_value: 角色的整数值，应该为 RoleEnum 中的值
-    :return: 返回 RoleEnum 对象，如果找不到对应的枚举项则返回 None
-    """
-    try:
-        # 通过值获取枚举项
-        return RoleEnum(role_value)
-    except ValueError:
-        # 如果整数值没有对应的枚举项，返回 None 或者可以自定义错误处理
-        return None
-
-
-print(RoleEnum['VIP_4_0_CHANNEL'].value)
+if __name__ == '__main__':
