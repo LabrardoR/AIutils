@@ -48,15 +48,10 @@ register_tortoise(
     add_exception_handlers=True,  # 显示错误信息
 )
 
-@app.get("/hello")
+@app.get("/")
 async def root():
     return {"message": "FastAPI启动成功, 这是一个接口！"}
 
-@app.get("/")
-async def get():
-    with open("templates/index.html", "r", encoding='utf-8') as f:
-        html_content = f.read()
-    return HTMLResponse(content=html_content, status_code=200)
 
 
 if __name__ == '__main__':
