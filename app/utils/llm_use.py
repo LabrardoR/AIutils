@@ -1,3 +1,4 @@
+import logging
 from pathlib import Path
 from app.config.constant import REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_NEW_DIALOGUE, \
     REDIS_AI_CHAT_TOKEN_CONSUMPTION, LargeLanguageModelEnum
@@ -76,24 +77,16 @@ class Pipeline:
 
         # 获取对话模式
         result = redis_client.get(REDIS_AI_CHAT_NEW_DIALOGUE + str(user_id))
-        print("result:" + str(result))
         if result == '0':
             # 获取当前选择的对话文件名
             if selected_file and selected_file.endswith('.json'):  # 确保文件名有效
                 # 更新对话名称为选择的文件
                 redis_client.set(REDIS_AI_CHAT_DIALOGUE_NAME + str(user_id), selected_file)
-                print(f"使用选择的对话文件: {selected_file}")
-            else:
-                print(f"警告：选择的文件名无效: {selected_file}")
-                # 清除无效的选择
-                redis_client.delete(REDIS_AI_CHAT_SELECTED_TYPE + str(user_id))
 
             self.load_memory_file(user_id)  # 选择记忆文件
             if self.memory:
                 self.history_file = self.memory_file  # 使用记忆文件作为历史文件
-                print("记忆已加载。")
-            else:
-                print("没有可用的记忆文件。")
+
         else:
             print("未使用记忆功能。")
 
@@ -119,14 +112,9 @@ class Pipeline:
 
             # 检查文件是否存在
             if not os.path.exists(self.memory_file):
-                print(f"警告：指定的历史文件不存在: {self.memory_file}")
+                # print(f"警告：指定的历史文件不存在: {self.memory_file}")
                 self.memory = []
                 self.memory_file = None
-                # 清除Redis中的对话记录和选择
-                redis_client.delete(REDIS_AI_CHAT_DIALOGUE_NAME + user_id)
-                redis_client.delete(REDIS_AI_CHAT_SELECTED_TYPE + str(user_id))
-                redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + user_id, '1')
-                print("已重置对话状态")
                 return
 
             # 如果文件存在，读取内容
@@ -167,7 +155,7 @@ class Pipeline:
 
     def update_history_file(self):
         if not self.history_file:
-            print("警告：没有历史文件路径")
+            # print("警告：没有历史文件路径")
             return
 
         try:
@@ -204,23 +192,37 @@ class Pipeline:
         ]
         return self.messages
     # todo 记录 token
-    def record_tokens(self, user_id : str, tokens : int):
-        # 查看用户使用的语言模型
+    def record_tokens(self, user_id: str, tokens: int):
+        # 获取用户使用的语言模型
         language_model = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(user_id))
+        print("language_model:" + str(language_model))
+        # 默认设置语言模型
         if not language_model or language_model == '1':
             language_model = "gpt_4o_mini"
-        elif language_model == '0':
+            print("gpt_4o_mini")
+        elif language_model == '2':
             language_model = "gpt_3_5_turbo"
-        # 查看之前是否记录过 token
+            print("gpt_3_5_turbo")
+        else:
+            # 如果语言模型有其他非法值，可以抛出异常或做日志记录
+            language_model = "gpt_4o_mini"  # 设置默认值
+
+        # 获取之前记录的 token 消耗情况
         result = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id))
 
-        # 没记录过
+        # 如果没有记录过，直接设置
         if not result:
             redis_client.set(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id), tokens)
-        # 记录过
         else:
-            result = int(result)
-            redis_client.set(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id), tokens + result)
+            # 如果记录过，确保 result 可以转换为整数
+            try:
+                result = int(result)  # 转换为整数
+                redis_client.set(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id), result + tokens)
+            except (TypeError, ValueError) as e:
+                # 如果 result 无法转换为整数（可能是非法数据），可以在这里记录日志或采取其他处理
+                logging.error(f"Failed to convert result to integer: {e}")
+                # 这里可以选择抛出异常或将 result 重置为 0
+                redis_client.set(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id), tokens)
 
 
 async def Send(type : str, message : str, phone : str, user_id : str, stream: bool = False) -> Union[str, Generator[str, None, None]]:

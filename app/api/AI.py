@@ -8,7 +8,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from fastapi.responses import StreamingResponse
 from fastapi import APIRouter, HTTPException, Depends, Request
-from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, REDIS_AI_CHAT_DIALOGUE_NAME
+from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, \
+    REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_TOKEN_CONSUMPTION, ADMIN_ROLE
 from app.models.User import User
 from app.schemas.AI import StartChatRequest, SendMessageRequest, NewDialogueRequest
 from app.utils.redis import get_redis
@@ -27,9 +28,10 @@ redis_client = get_redis()
 async def get_ai_type(type : int, current_user: User = Depends(get_current_user)):
     if type != 1 and type != 2:
         return {"message": "不支持的语言模型"}
+    language_model = "gpt_4o_mini" if type == 1 else "gpt_3_5_turbo"
 
     result = redis_client.set(REDIS_AI_CHAT_SELECTED_TYPE + str(current_user.user_id), type)
-    return {"message": "设置语言模型成功！"}
+    return {f"message": f"设置语言模型为{language_model}！"}
 
 @api_ai.post("/new_dialogue", description="是否创建新会话，select==0不创建，==1创建，如果使用旧会话，需要传入旧会话名称")
 async def get_memory(new_dialogue_request : NewDialogueRequest, current_user: User = Depends(get_current_user)):
@@ -119,7 +121,6 @@ async def delete_dialogue(file_name: str, current_user: User = Depends(get_curre
     return {"message": f"会话 {file_name} 已成功删除"}
 
 
-
 @api_ai.post("/send_message", description="向AI提问")
 async def send_message(send_message_request : SendMessageRequest, current_user: User = Depends(get_current_user)):
     message = send_message_request.message
@@ -147,7 +148,49 @@ async def send_message(send_message_request : SendMessageRequest, current_user: 
     return {"response" : result}
 
 
+@api_ai.get("/consumption", description="查看当前用户token消耗情况")
+async def get_consumption(current_user: User = Depends(get_current_user)):
+    gpt_4o_mini_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_4o_mini:" + str(current_user.user_id))
+    gpt_3_5_turbo_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_3_5_turbo:" + str(current_user.user_id))
 
+    return {
+        f"message" : f"用户{current_user.phone}的token消耗情况如下",
+        "tokens" : {
+            "gpt_4o_mini" : gpt_4o_mini_tokens,
+            "gpt_3_5_turbo" : gpt_3_5_turbo_tokens
+        }
+    }
+
+@api_ai.get("/consumption_all", description="查看全部用户token消耗情况")
+async def get_consumption(current_user: User = Depends(get_current_user)):
+    if current_user.identify != ADMIN_ROLE :
+        raise HTTPException(status_code=401, detail="无权限！")
+
+    user_list = await User.filter().all()
+
+    # 用于存储所有用户的 token 消耗情况
+    consumption_data = []
+
+    for user in user_list:
+        # 获取当前用户在不同语言模型的 token 消耗情况
+        gpt_4o_mini_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + "gpt_4o_mini:" + str(user.user_id))
+        gpt_3_5_turbo_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + "gpt_3_5_turbo:" + str(user.user_id))
+
+        # 如果没有数据，默认设置为 0
+        gpt_4o_mini_tokens = int(gpt_4o_mini_tokens) if gpt_4o_mini_tokens else 0
+        gpt_3_5_turbo_tokens = int(gpt_3_5_turbo_tokens) if gpt_3_5_turbo_tokens else 0
+
+        # 将每个用户的 token 消耗情况保存到字典
+        user_consumption = {
+            "user_id": str(user.user_id),
+            "username": user.username,
+            "gpt_4o_mini_tokens": gpt_4o_mini_tokens,
+            "gpt_3_5_turbo_tokens": gpt_3_5_turbo_tokens
+        }
+        # 添加到结果列表
+        consumption_data.append(user_consumption)
+
+    return {"data": consumption_data}
 
 
 

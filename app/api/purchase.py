@@ -7,13 +7,11 @@ from datetime import datetime, timedelta
 from anyio import current_time
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from tortoise import Tortoise
-
 from app.models.CAKEY import CAKEY
 from app.models.CAKEY_VIP import CAKEY_VIP
 from app.models.Role import RoleEnum
 from app.models.User import User
 from app.models.UserRole import UserRole
-from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code
 from app.schemas.purchase import PurchaseVIPRequest, PurchasePointsRequest, CAKEYRequest
 

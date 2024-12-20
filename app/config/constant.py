@@ -7,8 +7,8 @@ from enum import Enum
 ADMIN_ROLE = 3
 
 class LargeLanguageModelEnum(Enum):
-    GPT_4o = 0
-    GPT_3_5_turbo = 1
+    GPT_4o_mini = 1
+    GPT_3_5_turbo = 2
 
 
 
