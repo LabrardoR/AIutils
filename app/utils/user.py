@@ -2,32 +2,45 @@
 utils/user.py
 存放用户相关工具函数
 """
+import logging
 
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
+
+
 from app.models.User import User
 import random
 import time
 import re
+
+from app.schemas.user import UserResponse, UserData
+from app.utils.json_web_token import decode_jwt, get_jwt_from_header
 from app.utils.redis import get_redis
 
 redis_client = get_redis()
 
 
-async def get_current_user(request: Request):
-    # session_id = "fuck_1"
 
-    session_id = request.cookies.get("session_id")
-    if not session_id:
-        raise HTTPException(status_code=401, detail="未登录")
+# 获取当前用户信息
+def get_current_user(token: str = Depends(get_jwt_from_header)):
+    # 1. 解码JWT并获取数据
+    data = decode_jwt(token)
+    logging.debug("data:" + str(data))
 
-    # 示例：根据 session_id 查找用户 -> 可按需更改为使用 Redis 或数据库
-    user_id = session_id.split("_")[1]  # session_id 格式为 "session_<user_id>"
-    user = await User.filter(user_id=user_id).first()
-    if not user:
-        raise HTTPException(status_code=401, detail="会话无效，请重新登录")
-    # user = User()
+    if not data:
+        # 如果 token 无效或已过期，返回 401 错误
+        raise HTTPException(status_code=401, detail="Token 无效或已过期，请重新登录")
 
-    return user
+    # 2. 将解码后的数据映射到 UserData
+    try:
+        current_user = UserData(**data)  # 解码后的字典直接传递给 UserData 构造函数
+    except Exception as e:
+        # 如果映射失败（例如数据不符合 UserData 的字段要求），抛出异常
+        raise HTTPException(status_code=400, detail=f"用户数据映射失败: {str(e)}")
+
+    # 3. 返回当前用户对象
+    return current_user
+
+
 
 
 async def get_code(phone: str, REDIS_PATH: str):
@@ -62,3 +75,19 @@ async def check_code(code: str, phone: str, REDIS_PATH: str):
         raise HTTPException(status_code=400, detail="验证码已过期！")
 
     return True
+
+
+# 创建一个映射函数
+def map_user_to_user_response(user: User) -> UserResponse:
+    return UserResponse(
+        user_id=user.user_id,
+        account=user.account,
+        username=user.username,
+        phone=user.phone,
+        points=user.points,
+        gender=user.gender,
+        email=user.email,
+        identify=user.identify,
+        invitation_code=user.invitation_code
+    )
+

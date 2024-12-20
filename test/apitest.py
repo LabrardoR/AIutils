@@ -1,18 +1,16 @@
-from enum import Enum
+import logging
 
-class RoleEnum(Enum):
-    ORDINARY_USER = 0
-    VIP_4_0_CHANNEL = 1  # 付费4.0通道
-    VIP_PPT_CHANNEL = 2  # 付费PPT通道
+from jose import jwt
 
-# 已知值
-value = 1
+from app.utils.json_web_token import SECRET_KEY, ALGORITHM
 
-# 通过值获取枚举项
-try:
-    role = RoleEnum(value)  # 枚举类的实例化
-    print(role.name)  # 输出：VIP_4_0_CHANNEL
-except ValueError:
-    print("没有匹配的枚举值")
 
-if __name__ == '__main__':
+token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNTI2OTFjNjYtZjRjZi00MTNjLWIwNDItZjAwMDUzNDRlMDQwIiwiYWNjb3VudCI6IiIsInVzZXJuYW1lIjoiXHU1NjNiXHU1NjNiIiwicGhvbmUiOiIxNTEwMDAwMDAwMCIsImVtYWlsIjoiIiwiZ2VuZGVyIjowLCJwb2ludHMiOjEwMDAsImludml0YXRpb25fY29kZSI6IkRhRlkyenh4RVJvandYaWRCOTRPR3BuNEtkZVhzVSIsImlkZW50aWZ5IjowfQ.F0ZAzKNRFEV3Jf6idVXpnEPn19ln-WmEiwUgMJqWm1Q"
+
+
+# 解码 JWT, 并验证签名
+payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+
+print(payload)
+
+

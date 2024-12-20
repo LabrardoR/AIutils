@@ -2,8 +2,24 @@
 schemas/user.py
 用户相关的数据模型
 """
+from uuid import uuid4
+
 from pydantic import BaseModel, EmailStr, UUID4
 from typing import Optional
+from uuid import UUID
+
+
+class UserData(BaseModel):
+    user_id: Optional[UUID] = None
+    account: Optional[str] = None
+    username: Optional[str] = None
+    password: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    gender: Optional[int] = None
+    points: Optional[int] = None
+    invitation_code: Optional[str] = None
+    identify: Optional[int] = None
 
 
 class UserRegister(BaseModel):
@@ -34,12 +50,10 @@ class UserUpdate(BaseModel):
     gender: Optional[int] = None  # 对应数据库中的 smallint
     email: Optional[str] = None
 
-
 class UserResponse(BaseModel):
     user_id: UUID4
     account: Optional[str] = None
     username: Optional[str] = None
-    password: Optional[str] = None
     phone: Optional[str] = None
     points: Optional[int] = None
     gender: Optional[int] = None  # 对应数据库中的 smallint

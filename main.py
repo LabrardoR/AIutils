@@ -1,19 +1,11 @@
-from contextlib import asynccontextmanager
-
-from fastapi import FastAPI
 from tortoise.contrib.fastapi import register_tortoise
 
 from app.api.AI import api_ai
-from fastapi.middleware.cors import CORSMiddleware
 from app.api.purchase import api_pay
 from app.api.user import api_user
-from fastapi import FastAPI, WebSocket, Request
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
-from app.llm.strategy import ChatStrategySelector
-from app.llm.openai_chat import OpenAIChat
-import json
-import asyncio
 from app.api.api_test import api_test
 # web 服务器
 import uvicorn

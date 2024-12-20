@@ -6,25 +6,13 @@ import json
 import os
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Optional
-
-from anyio import current_time
-from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from fastapi.responses import StreamingResponse
-from openai import files
-from tortoise import Tortoise
 from fastapi import APIRouter, HTTPException, Depends, Request
-from zhipuai.core import is_file_content
-
 from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, REDIS_AI_CHAT_DIALOGUE_NAME
-from app.models.CAKEY import CAKEY
-from app.models.Role import RoleEnum
 from app.models.User import User
-from app.models.UserRole import UserRole
 from app.schemas.AI import StartChatRequest, SendMessageRequest, NewDialogueRequest
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code
-from app.schemas.purchase import PurchaseVIPRequest, PurchasePointsRequest, CAKEYRequest
 from app.utils.llm_use import Send
 
 # 生成路由对象
@@ -36,7 +24,7 @@ redis_client = get_redis()
 #    result = redis_client.set(REDIS_PATH + phone, str(code), ex=300)  # 过期时间五分钟
 
 @api_ai.get("/set_type/{type}", description="选择语言模型，目前规定只能选择数字1和2，分别为4o-mini和3.5-turbo")
-async def get_ai_type(type : int, request: Request, current_user: User = Depends(get_current_user)):
+async def get_ai_type(type : int, current_user: User = Depends(get_current_user)):
     if type != 1 and type != 2:
         return {"message": "不支持的语言模型"}
 
@@ -44,7 +32,7 @@ async def get_ai_type(type : int, request: Request, current_user: User = Depends
     return {"message": "设置语言模型成功！"}
 
 @api_ai.post("/new_dialogue", description="是否创建新会话，select==0不创建，==1创建，如果使用旧会话，需要传入旧会话名称")
-async def get_memory(new_dialogue_request : NewDialogueRequest, request : Request, current_user: User = Depends(get_current_user)):
+async def get_memory(new_dialogue_request : NewDialogueRequest, current_user: User = Depends(get_current_user)):
     select = new_dialogue_request.select
     file_name = new_dialogue_request.file_name
 
@@ -55,13 +43,27 @@ async def get_memory(new_dialogue_request : NewDialogueRequest, request : Reques
         if file_name is None:
             raise HTTPException(status_code=400, detail="需要传入会话名称")
         # 将 0（使用旧会话）写入Redis
-        result = redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(current_user.user_id), 0)
+        _ = redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(current_user.user_id), 0)
         # 将会话名称写入 Redis
-        result2 = redis_client.set(REDIS_AI_CHAT_DIALOGUE_NAME + str(current_user.user_id), file_name)
+        _ = redis_client.set(REDIS_AI_CHAT_DIALOGUE_NAME + str(current_user.user_id), file_name)
         return {"message" : "不创建新会话"}
     else: # 创建新对话
-        result = redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(current_user.user_id), 1)
+        result = redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(current_user.user_id), 0)
+        # todo 创建文件
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        history_dir = Path(__file__).resolve().parent.parent.parent / 'history'
+        if not os.path.exists(history_dir):
+            os.makedirs(history_dir)
+        file_name = f"{current_user.phone}_{timestamp}.json"
+
+        history_file = os.path.join(history_dir, file_name)
+
+        # 更新Redis中的对话名称
+        result = redis_client.set(REDIS_AI_CHAT_DIALOGUE_NAME + str(current_user.user_id), file_name)
+        print(f"已更新Redis中的对话名称: {file_name}")
+
         return {"message" : "创建新会话"}
+
 
 
 @api_ai.get("/get_dialogue_list", description="获取所有历史会话列表")
@@ -119,7 +121,7 @@ async def delete_dialogue(file_name: str, current_user: User = Depends(get_curre
 
 
 @api_ai.post("/send_message", description="向AI提问")
-async def send_message(send_message_request : SendMessageRequest, request: Request,current_user: User = Depends(get_current_user)):
+async def send_message(send_message_request : SendMessageRequest, current_user: User = Depends(get_current_user)):
     message = send_message_request.message
     if message is None:
         raise HTTPException(status_code=400, detail="信息不得为空！")

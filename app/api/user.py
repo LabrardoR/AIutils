@@ -5,12 +5,11 @@ user.py
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from tortoise.exceptions import IntegrityError
 from tortoise.expressions import Q
-from urllib3 import request
-
 from app.models.User import User
 from app.schemas.user import UserRegister, UserCodeLogin, UserPasswordLogin, UserReset, UserResponse, UserUpdate
+from app.utils.json_web_token import create_jwt, get_jwt_from_header
 from app.utils.redis import get_redis
-from app.utils.user import get_current_user, get_code, check_code
+from app.utils.user import get_current_user, get_code, check_code, map_user_to_user_response, redis_client
 from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_USER_LOGIN_CODE, REDIS_USER_RESET_CODE
 from app.config.constant import ADMIN_ROLE
 import hashlib
@@ -34,15 +33,13 @@ async def reset_code(phone : str):
     return await get_code(phone, REDIS_USER_RESET_CODE)
 
 
-
 @api_user.post("/register",description="用户注册")
-async def register(user_register: UserRegister, response: Response):
+async def register(user_register: UserRegister):
     username = user_register.username
     phone = user_register.phone
     password = user_register.password
     code =  user_register.code
     invitation_code = user_register.invitation_code
-
 
     # 检查信息是否为空
     if not phone:
@@ -54,22 +51,19 @@ async def register(user_register: UserRegister, response: Response):
     if not username:
         username = "用户" + str(phone)
 
-
-    # 校验验证码
+    # 校验手机号与验证码是否合法
     await check_code(code, phone, REDIS_USER_REGISTER_CODE)
     # 查找用户
     user = await User.filter(phone = phone).first()
     # 用户存在
     if user:
-        # 生成 session 信息并设置 Cookie
-        session_id = f"session_{user.user_id}"  # 可使用更复杂的生成逻辑
-        response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
-        return {"message": "用户已存在，已登录", "用户ID": user.user_id}
+        token = create_jwt(user)
+        return {"message": "用户已存在，已登录", "token": token, "current_user" : get_current_user(token)}
     else:
         # 用户不存在，创建新用户并直接登录
 
         # 查看邀请码对应的用户
-        # todo 两个人都加积分，假定各加 1000 分
+        # 两个人都加积分，各加 1000 分
         # todo 区分一级还是二级代理商
         add_points = 1000
         inviting_user = await User.filter(invitation_code=invitation_code).first()
@@ -85,15 +79,19 @@ async def register(user_register: UserRegister, response: Response):
                 password = md5(password),
                 points = add_points
             )
-            # 生成 session 信息并设置 Cookie
-            session_id = f"session_{newUser.user_id}"  # 可使用更复杂的生成逻辑
-            response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
-            return {"message": "注册用户成功", "user_id": newUser.user_id}
+
+            # 生成 token
+            token = create_jwt(newUser)
+            return {
+                "message": "注册用户成功",
+                "token" : token,
+                "current_user" : get_current_user(token)
+            }
         except IntegrityError:
             raise HTTPException(status_code=500, detail="用户创建失败，请稍后重试")
 
 @api_user.post("/code_login",description="手机号验证码登录")
-async def login(user_login: UserCodeLogin, response: Response):
+async def login(user_login: UserCodeLogin):
     phone = user_login.phone
     code = user_login.code
     # 校验
@@ -107,12 +105,13 @@ async def login(user_login: UserCodeLogin, response: Response):
         raise HTTPException(status_code=400, detail="用户不存在！")
     await check_code(code, phone, REDIS_USER_LOGIN_CODE)
 
-    # 生成 session 信息并设置 Cookie
-    session_id = f"session_{user.user_id}"  # 可使用更复杂的生成逻辑
-    response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
+    # 生成 token
+    token = create_jwt(user)
 
-    user.password =""
-    return {"message": "登录成功", "data": user}
+    # 使用 UserResponse 映射并返回
+    user_response = map_user_to_user_response(user)
+
+    return {"message": "登录成功", "token" : token, "data": user_response}
 
 @api_user.post("/password_login",description="密码登录（输入手机号和账号均可）")
 async def login(user_login: UserPasswordLogin, response: Response):
@@ -131,11 +130,13 @@ async def login(user_login: UserPasswordLogin, response: Response):
     if user.password != md5(password):
         raise HTTPException(status_code=400, detail="账号或密码错误！")
 
-    # 生成 session 信息并设置 Cookie
-    session_id = f"session_{user.user_id}"  # 可使用更复杂的生成逻辑
-    response.set_cookie(key="session_id", value=session_id, httponly=True, max_age=3600)
-    user.password = ""
-    return {"message": "登录成功", "data": user}
+    # 生成 token
+    token = create_jwt(user)
+
+    # 使用 UserResponse 映射并返回
+    user_response = map_user_to_user_response(user)
+
+    return {"message": "登录成功", "token": token, "data": user_response}
 
 @api_user.post("/reset_password", description="手机号找回（重置）密码")
 async def reset(user_reset : UserReset):
@@ -160,12 +161,12 @@ async def reset(user_reset : UserReset):
 
 
 @api_user.get("/profile", description="获取当前用户")
-async def profile(current_user: User = Depends(get_current_user)):
-    current_user.password = ""
+async def profile(current_user = Depends(get_current_user)):
+
     return current_user
 
 @api_user.post("/update", description="修改用户信息")
-async def update_user(request : Request, user_update: UserUpdate, current_user: User = Depends(get_current_user)):
+async def update_user(user_update: UserUpdate, current_user: User = Depends(get_current_user)):
     """
     修改用户信息接口：
     1. 普通用户只能修改自己的信息。
@@ -211,16 +212,15 @@ async def update_user(request : Request, user_update: UserUpdate, current_user: 
 
     # 更新数据库
     await User.filter(id = user_update.user_id).update(phone = user_update.phone, username = username, password = md5(user_update.password), gender = user_update.gender, email = user_update.email)
-    updated_user = await get_current_user(request)
     return {
-        "message": "用户信息更新成功！",
-        "user": updated_user
+        "message": "用户信息更新成功！"
     }
 
 @api_user.post("/logout", description="退出登录")
-async def logout(response: Response):
-    # 删除 Cookie
-    response.delete_cookie("session_id")
+async def logout(request: Request, current_user: User = Depends(get_current_user)):
+    token = get_jwt_from_header(request)
+    redis_client.set(token, 1, ex=300)
+
     return {"message": "注销成功"}
 
 @api_user.get("/query_all", description="查询全部用户")
@@ -230,25 +230,16 @@ async def query_all_user(current_user: User = Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="无管理员权限！")
     user_list = await User.filter().all()
 
-    # 通过 Pydantic 模型返回精简后的字段
+
+    # 通过返回精简后的字段
     return [
-        UserResponse(
-            user_id=user.user_id,
-            account=user.account,
-            username = user.username,
-            password = "",
-            phone=user.phone,
-            points=user.points,
-            gender=user.gender,
-            email=user.email,
-            identify=user.identify,
-        )
+        map_user_to_user_response(user)
         for user in user_list
     ]
 
 
 # todo
-# @api_user.delete("/delete/{user_id}", description="删除用户(逻辑删除)")
+# @api_user.delete("/delete/{user_id}", description="删除用户")
 # async def update_user(user_id, current_user: User = Depends(get_current_user)):
 #     # if user_id == current_user.id:
 #     #     return
