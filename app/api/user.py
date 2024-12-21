@@ -229,7 +229,7 @@ async def get_profile_photo(token: str):
 
 @api_user.post("/logout", description="退出登录")
 async def logout(token : str):
-    redis_client.set(token, 1, ex=2592000) # 单位: 秒 - > 一个月
+    redis_client.set(token, "expired", ex=2592000) # 单位: 秒 - > 一个月
 
     return ResponseModel.success("注销成功")
 

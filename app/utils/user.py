@@ -23,7 +23,7 @@ redis_client = get_redis()
 # 获取当前用户信息
 def get_current_user(token: str):
     result = redis_client.get(token)
-    if result:
+    if result == 'expired':
         raise HTTPException(status_code=401, detail="Token 已失效")
     # 1. 解码JWT并获取数据
     data = decode_jwt(token)
