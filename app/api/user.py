@@ -10,7 +10,7 @@ from app.models.User import User
 from app.schemas.GeneralResponse import ResponseModel
 from app.schemas.user import UserRegister, UserCodeLogin, UserPasswordLogin, UserReset, UserResponse, UserUpdate
 from app.secret import SERVER_ADDRESS, SERVER_PORT
-from app.utils.json_web_token import create_jwt, get_jwt_from_header
+from app.utils.json_web_token import create_jwt
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code, map_user_to_user_response, redis_client
 from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_USER_LOGIN_CODE, REDIS_USER_RESET_CODE
@@ -228,8 +228,7 @@ async def get_profile_photo(token: str):
     return ResponseModel.success("获取当前用户头像地址成功", {"photo_url": current_user.photo_url})
 
 @api_user.post("/logout", description="退出登录")
-async def logout(request: Request):
-    token = get_jwt_from_header(request)
+async def logout(token : str):
     redis_client.set(token, 1, ex=2592000) # 单位: 秒 - > 一个月
 
     return ResponseModel.success("注销成功")

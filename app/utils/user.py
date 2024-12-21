@@ -13,7 +13,7 @@ import time
 import re
 
 from app.schemas.user import UserResponse, UserData
-from app.utils.json_web_token import decode_jwt, get_jwt_from_header
+from app.utils.json_web_token import decode_jwt
 from app.utils.redis import get_redis
 
 redis_client = get_redis()
@@ -21,7 +21,10 @@ redis_client = get_redis()
 
 
 # 获取当前用户信息
-def get_current_user(token: str = Depends(get_jwt_from_header)):
+def get_current_user(token: str):
+    result = redis_client.get(token)
+    if result:
+        raise HTTPException(status_code=401, detail="Token 已失效")
     # 1. 解码JWT并获取数据
     data = decode_jwt(token)
     logging.debug("data:" + str(data))

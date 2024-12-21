@@ -3,8 +3,6 @@ purchase.py
 购买相关接口，涉及到付款的接口先存在这里（还没完善）
 """
 from datetime import datetime, timedelta
-
-from anyio import current_time
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from tortoise import Tortoise
 from app.models.CAKEY import CAKEY
@@ -19,7 +17,7 @@ from app.schemas.purchase import PurchaseVIPRequest, PurchasePointsRequest, CAKE
 api_pay = APIRouter()
 
 @api_pay.post("/purchase_vip", description="购买会员")
-async def purchase_vip(purchase_vip_request : PurchaseVIPRequest,token: str):
+async def purchase_vip(purchase_vip_request : PurchaseVIPRequest, token: str):
     current_user = get_current_user(token)
     days = purchase_vip_request.days
     type = RoleEnum[purchase_vip_request.type].value
@@ -46,7 +44,7 @@ async def purchase_vip(purchase_vip_request : PurchaseVIPRequest,token: str):
 
 
 @api_pay.post("/purchase_points", description="购买积分")
-async def purchase_points(purchase_point_request: PurchasePointsRequest,token: str):
+async def purchase_points(purchase_point_request: PurchasePointsRequest, token: str):
     current_user = get_current_user(token)
     points = purchase_point_request.points
     if not points:
