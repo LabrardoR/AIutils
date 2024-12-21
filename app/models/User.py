@@ -24,5 +24,6 @@ class User(Model):
     email = fields.CharField(default="", max_length=100)
     gender = fields.SmallIntField(default=0, description="0 为男，1 为女")
     points = fields.BigIntField(default=0, description="积分")
+    photo_url = fields.CharField(default="", max_length=100, description="头像的url(地址)")
     invitation_code = fields.CharField(max_length=30, default=generate_invitation_code, description="邀请码")
     identify = fields.SmallIntField(default=0, description="0-普通用户，1-一级代理商，2-二级代理商，3-管理员")

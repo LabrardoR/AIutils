@@ -5,6 +5,7 @@ secret.py
 
 # 服务器 IP
 SERVER_ADDRESS = '115.25.46.212'
+SERVER_PORT = '8000'
 
 # Redis 密码
 REDIS_PASSWORD = '932384'

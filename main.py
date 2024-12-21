@@ -1,7 +1,9 @@
+from starlette.staticfiles import StaticFiles
 from tortoise.contrib.fastapi import register_tortoise
 
 from app.api.AI import api_ai
 from app.api.purchase import api_pay
+from app.api.upload import api_upload
 from app.api.user import api_user
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
@@ -15,13 +17,18 @@ from app.config.db_config import mysql_config
 
 
 app = FastAPI()
-app.include_router(api_user, prefix="/user", tags=["用户接口", ])
+
+app.mount("/profile_photo", StaticFiles(directory="./static/profile_photo"), name="用户头像")
+
+app.include_router(api_user, prefix="/user", tags=["用户接口"])
 
 app.include_router(api_pay, prefix="/pay", tags=["支付相关接口"])
 
 app.include_router(api_ai, prefix="/ai", tags=["AI相关接口"])
 
-app.include_router(api_test, prefix="/test", tags=["测试接口，后期会删除",])
+app.include_router(api_test, prefix="/test", tags=["测试接口，后期会删除"])
+
+app.include_router(api_upload, prefix="/upload", tags=["上传文件的接口"])
 
 app.add_middleware(
     CORSMiddleware,
@@ -40,15 +47,12 @@ register_tortoise(
     add_exception_handlers=True,  # 显示错误信息
 )
 
-@app.get("/hello")
+
+
+@app.get("/")
 async def root():
     return {"message": "FastAPI启动成功, 这是一个接口！"}
 
-@app.get("/")
-async def get():
-    with open("templates/index.html", "r", encoding='utf-8') as f:
-        html_content = f.read()
-    return HTMLResponse(content=html_content, status_code=200)
 
 
 if __name__ == '__main__':

@@ -60,7 +60,7 @@ async def get_code(phone: str, REDIS_PATH: str):
     result = redis_client.set(REDIS_PATH + phone, str(code), ex=300)  # 过期时间五分钟
     # todo 发送验证码到手机
     print(f"验证码发送到手机号 {phone}: {code}")
-    return {"message": "验证码已发送！"}
+    return str(code)
 
 
 # 验证码校验
@@ -88,6 +88,7 @@ def map_user_to_user_response(user: User) -> UserResponse:
         gender=user.gender,
         email=user.email,
         identify=user.identify,
+        photo_url=user.photo_url,
         invitation_code=user.invitation_code
     )
 

@@ -3,10 +3,13 @@ user.py
 存放用户相关接口，如登录注册修改信息等
 """
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
+from sqlalchemy.sql.functions import current_user
 from tortoise.exceptions import IntegrityError
 from tortoise.expressions import Q
 from app.models.User import User
+from app.schemas.GeneralResponse import ResponseModel
 from app.schemas.user import UserRegister, UserCodeLogin, UserPasswordLogin, UserReset, UserResponse, UserUpdate
+from app.secret import SERVER_ADDRESS, SERVER_PORT
 from app.utils.json_web_token import create_jwt, get_jwt_from_header
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code, map_user_to_user_response, redis_client
@@ -22,16 +25,18 @@ redis = get_redis()
 
 @api_user.get("/register_code", description="发送注册账号的验证码")
 async def register_code(phone : str):
-    return await get_code(phone, REDIS_USER_REGISTER_CODE)
+    code = await get_code(phone, REDIS_USER_RESET_CODE)
+    return ResponseModel.success("注册账号验证码发送成功", {"code": code})
 
 @api_user.get("/login_code", description="发送登录账号的验证码")
 async def login_code(phone : str):
-    return await get_code(phone, REDIS_USER_LOGIN_CODE)
+    code = await get_code(phone, REDIS_USER_RESET_CODE)
+    return ResponseModel.success("登录账号验证码发送成功", {"code": code})
 
 @api_user.get("/reset_code", description="发送找回（重置）密码的验证码")
 async def reset_code(phone : str):
-    return await get_code(phone, REDIS_USER_RESET_CODE)
-
+    code = await get_code(phone, REDIS_USER_RESET_CODE)
+    return ResponseModel.success("找回密码验证码发送成功", {"code": code})
 
 @api_user.post("/register",description="用户注册")
 async def register(user_register: UserRegister):
@@ -58,7 +63,7 @@ async def register(user_register: UserRegister):
     # 用户存在
     if user:
         token = create_jwt(user)
-        return {"message": "用户已存在，已登录", "token": token, "current_user" : get_current_user(token)}
+        return ResponseModel.success("用户已存在，已登录", {"current_user" : get_current_user(token), "token" : token})
     else:
         # 用户不存在，创建新用户并直接登录
 
@@ -82,11 +87,7 @@ async def register(user_register: UserRegister):
 
             # 生成 token
             token = create_jwt(newUser)
-            return {
-                "message": "注册用户成功",
-                "token" : token,
-                "current_user" : get_current_user(token)
-            }
+            return ResponseModel.success("注册用户成功", {"current_user" : get_current_user(token), "token" : token})
         except IntegrityError:
             raise HTTPException(status_code=500, detail="用户创建失败，请稍后重试")
 
@@ -109,9 +110,10 @@ async def login(user_login: UserCodeLogin):
     token = create_jwt(user)
 
     # 使用 UserResponse 映射并返回
-    user_response = map_user_to_user_response(user)
+    user_data = map_user_to_user_response(user)
 
-    return {"message": "登录成功", "token" : token, "data": user_response}
+    return ResponseModel.success("登录成功", {"token": token, "user": user_data})
+
 
 @api_user.post("/password_login",description="密码登录（输入手机号和账号均可）")
 async def login(user_login: UserPasswordLogin, response: Response):
@@ -134,9 +136,9 @@ async def login(user_login: UserPasswordLogin, response: Response):
     token = create_jwt(user)
 
     # 使用 UserResponse 映射并返回
-    user_response = map_user_to_user_response(user)
+    user_data = map_user_to_user_response(user)
 
-    return {"message": "登录成功", "token": token, "data": user_response}
+    return ResponseModel.success("登录成功", {"token": token, "user": user_data})
 
 @api_user.post("/reset_password", description="手机号找回（重置）密码")
 async def reset(user_reset : UserReset):
@@ -157,13 +159,9 @@ async def reset(user_reset : UserReset):
     # 更新密码
     user = await User.filter(phone = phone).update(password = md5(password))
 
-    return {"message": "找回密码成功", "phone" : phone}
+    return ResponseModel.success("找回密码成功", {"phone" : phone})
 
 
-@api_user.get("/profile", description="获取当前用户")
-async def profile(current_user = Depends(get_current_user)):
-
-    return current_user
 
 @api_user.post("/update", description="修改用户信息")
 async def update_user(user_update: UserUpdate, current_user: User = Depends(get_current_user)):
@@ -173,7 +171,7 @@ async def update_user(user_update: UserUpdate, current_user: User = Depends(get_
     2. 管理员可以修改任意用户的信息。
     3. 禁止修改不可更新的字段
     UserUpdate 字段
-    id: Optional[str] 禁止修改
+    user_id: Optional[str] 禁止修改
     username: Optional[str] = None
     phone: Optional[str] = None
     password: Optional[str] = None
@@ -211,17 +209,27 @@ async def update_user(user_update: UserUpdate, current_user: User = Depends(get_
         email = original_user.email
 
     # 更新数据库
-    await User.filter(id = user_update.user_id).update(phone = user_update.phone, username = username, password = md5(user_update.password), gender = user_update.gender, email = user_update.email)
-    return {
-        "message": "用户信息更新成功！"
-    }
+    user = await User.filter(id = user_update.user_id).update(phone = user_update.phone, username = username, password = md5(user_update.password), gender = user_update.gender, email = user_update.email)
+    token = create_jwt(user)
+    return ResponseModel.success("修改个人信息成功", {"current_user": current_user})
+
+
+@api_user.get("/profile", description="查看当前用户信息")
+async def profile(current_user = Depends(get_current_user)):
+
+    return ResponseModel.success("获取当前用户信息成功", {"current_user": current_user})
+
+@api_user.get("/profile_photo", description="获取个人头像(地址)")
+async def get_profile_photo(current_user: User = Depends(get_current_user)):
+
+    return ResponseModel.success("获取当前用户头像地址成功", {"photo_url": current_user.photo_url})
 
 @api_user.post("/logout", description="退出登录")
-async def logout(request: Request, current_user: User = Depends(get_current_user)):
+async def logout(request: Request):
     token = get_jwt_from_header(request)
-    redis_client.set(token, 1, ex=300)
+    redis_client.set(token, 1, ex=2592000) # 单位: 秒 - > 一个月
 
-    return {"message": "注销成功"}
+    return ResponseModel.success("注销成功")
 
 @api_user.get("/query_all", description="查询全部用户")
 async def query_all_user(current_user: User = Depends(get_current_user)):
@@ -232,22 +240,14 @@ async def query_all_user(current_user: User = Depends(get_current_user)):
 
 
     # 通过返回精简后的字段
-    return [
-        map_user_to_user_response(user)
-        for user in user_list
-    ]
+    return ResponseModel.success("查询全部用户信息成功",{"user_list" : [map_user_to_user_response(user) for user in user_list]})
 
 
-# todo
-# @api_user.delete("/delete/{user_id}", description="删除用户")
-# async def update_user(user_id, current_user: User = Depends(get_current_user)):
-#     # if user_id == current_user.id:
-#     #     return
-#     #
-#     # if current_user.role != 1:
-#     #     raise HTTPException(status_code=401, detail="无权限！")
-#
-#     return "删除用户未完成"
+
+
+
+
+
 
 def md5(s):
     s = s.encode("utf8")

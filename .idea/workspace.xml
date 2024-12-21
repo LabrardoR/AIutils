@@ -4,13 +4,19 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="refactor: 将权限校验由cookie改为JWT令牌；优化部分代码结构">
+    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="feat: 新增当前用户查询token消耗情况、管理员查询全部用户token消耗情况">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/AI.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/AI.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/purchase.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/purchase.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/config/constant.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/config/constant.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/llm_use.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/llm_use.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/api/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/user.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/User.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/User.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/schemas/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/schemas/user.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/secret.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/secret.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/utils/json_web_token.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/json_web_token.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/utils/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/user.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/history/15100000000_20241214_200502.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/history/15104927730_20241213_214455.json" beforeDir="false" afterPath="$PROJECT_DIR$/static/history/15104927730_20241213_214455.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/history/15104927730_20241213_215518.json" beforeDir="false" afterPath="$PROJECT_DIR$/static/history/15104927730_20241213_215518.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/index.html" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/test/apitest.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/apitest.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -75,7 +81,7 @@
     "deletionFromPopupRequiresConfirmation": "false",
     "git-widget-placeholder": "master",
     "ignore.virus.scanning.warn.message": "true",
-    "last_opened_file_path": "C:/Users/headhead/Desktop/code/project/AIutils/app/utils",
+    "last_opened_file_path": "C:/Users/headhead/Desktop/code/project/AIutils/static/profile_photo",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -92,13 +98,15 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\headhead\Desktop\code\project\AIutils\static\profile_photo" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\app\utils" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\headhead\Desktop\code\project\AIutils\static\profile_photo" />
+      <recent name="C:\Users\headhead\Desktop\code\project\AIutils\static" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\test" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\app\utils" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils" />
-      <recent name="C:\Users\headhead\Desktop\code\project\AIutils\app" />
     </key>
   </component>
   <component name="RunManager" selected="Python.main">
@@ -213,7 +221,8 @@
       <workItem from="1734530993518" duration="864000" />
       <workItem from="1734534804961" duration="1348000" />
       <workItem from="1734543347008" duration="2922000" />
-      <workItem from="1734668613272" duration="21574000" />
+      <workItem from="1734668613272" duration="23268000" />
+      <workItem from="1734757189918" duration="9832000" />
     </task>
     <task id="LOCAL-00001" summary="完成用户登录、注册、注销、修改信息、找回密码部分">
       <option name="closed" value="true" />
@@ -271,7 +280,15 @@
       <option name="project" value="LOCAL" />
       <updated>1734691086790</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="feat: 新增当前用户查询token消耗情况、管理员查询全部用户token消耗情况">
+      <option name="closed" value="true" />
+      <created>1734703684441</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1734703684441</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -324,7 +341,8 @@
     <MESSAGE value="实现了创建新会话,使用旧会话,获取所有历史会话列表,选择语言模型,发送信息(给AI)的功能" />
     <MESSAGE value="新增删除历史会话接口" />
     <MESSAGE value="refactor: 将权限校验由cookie改为JWT令牌；优化部分代码结构" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor: 将权限校验由cookie改为JWT令牌；优化部分代码结构" />
+    <MESSAGE value="feat: 新增当前用户查询token消耗情况、管理员查询全部用户token消耗情况" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: 新增当前用户查询token消耗情况、管理员查询全部用户token消耗情况" />
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/AIutils$user.coverage" NAME="user Coverage Results" MODIFIED="1734085091895" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app/api" />
@@ -335,6 +353,6 @@
     <SUITE FILE_PATH="coverage/AIutils$api_test.coverage" NAME="api_test Coverage Results" MODIFIED="1734230401196" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app/api" />
     <SUITE FILE_PATH="coverage/AIutils$apitest.coverage" NAME="apitest Coverage Results" MODIFIED="1734701232057" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/test" />
     <SUITE FILE_PATH="coverage/AIutils$AI.coverage" NAME="AI Coverage Results" MODIFIED="1734154527041" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app/api" />
-    <SUITE FILE_PATH="coverage/AIutils$main.coverage" NAME="main Coverage Results" MODIFIED="1734703222063" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/AIutils$main.coverage" NAME="main Coverage Results" MODIFIED="1734766303242" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>
 </project>

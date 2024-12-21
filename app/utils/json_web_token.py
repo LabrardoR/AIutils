@@ -27,6 +27,7 @@ def create_jwt(current_user: User):
         "email": current_user.email,
         "gender": current_user.gender,
         "points" : current_user.points,
+        "photo_url": current_user.photo_url,
         "invitation_code" : current_user.invitation_code,
         "identify" : current_user.identify
     }

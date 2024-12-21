@@ -18,6 +18,7 @@ class UserData(BaseModel):
     email: Optional[str] = None
     gender: Optional[int] = None
     points: Optional[int] = None
+    photo_url: Optional[str] = None
     invitation_code: Optional[str] = None
     identify: Optional[int] = None
 
@@ -58,5 +59,6 @@ class UserResponse(BaseModel):
     points: Optional[int] = None
     gender: Optional[int] = None  # 对应数据库中的 smallint
     email: Optional[str] = None
+    photo_url: Optional[str] = None
     identify: int
     invitation_code: Optional[str] = None
