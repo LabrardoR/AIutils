@@ -19,7 +19,8 @@ from app.schemas.purchase import PurchaseVIPRequest, PurchasePointsRequest, CAKE
 api_pay = APIRouter()
 
 @api_pay.post("/purchase_vip", description="购买会员")
-async def purchase_vip(purchase_vip_request : PurchaseVIPRequest, current_user: User = Depends(get_current_user)):
+async def purchase_vip(purchase_vip_request : PurchaseVIPRequest,token: str):
+    current_user = get_current_user(token)
     days = purchase_vip_request.days
     type = RoleEnum[purchase_vip_request.type].value
     if not days or not type:
@@ -45,7 +46,8 @@ async def purchase_vip(purchase_vip_request : PurchaseVIPRequest, current_user: 
 
 
 @api_pay.post("/purchase_points", description="购买积分")
-async def purchase_points(purchase_point_request: PurchasePointsRequest, current_user: User = Depends(get_current_user)):
+async def purchase_points(purchase_point_request: PurchasePointsRequest,token: str):
+    current_user = get_current_user(token)
     points = purchase_point_request.points
     if not points:
         raise HTTPException(status_code=400, detail="信息错误！")
@@ -72,7 +74,8 @@ async def purchase_points(purchase_point_request: PurchasePointsRequest, current
 
 
 @api_pay.post("/check_cakey", description="验证密钥，目前假定密钥只能兑换积分")
-async def check_cakey(cakey_request: CAKEYRequest, current_user: User = Depends(get_current_user)):
+async def check_cakey(cakey_request: CAKEYRequest, token: str):
+    current_user = get_current_user(token)
     password = cakey_request.password
     # 积分型卡密
     if not password:
