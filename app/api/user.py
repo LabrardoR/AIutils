@@ -164,7 +164,8 @@ async def reset(user_reset : UserReset):
 
 
 @api_user.post("/update", description="修改用户信息")
-async def update_user(user_update: UserUpdate, current_user: User = Depends(get_current_user)):
+async def update_user(user_update: UserUpdate,token: str):
+    current_user = get_current_user(token)
     """
     修改用户信息接口：
     1. 普通用户只能修改自己的信息。
@@ -215,12 +216,14 @@ async def update_user(user_update: UserUpdate, current_user: User = Depends(get_
 
 
 @api_user.get("/profile", description="查看当前用户信息")
-async def profile(current_user = Depends(get_current_user)):
+async def profile(token: str):
+    current_user = get_current_user(token)
 
     return ResponseModel.success("获取当前用户信息成功", {"current_user": current_user})
 
 @api_user.get("/profile_photo", description="获取个人头像(地址)")
-async def get_profile_photo(current_user: User = Depends(get_current_user)):
+async def get_profile_photo(token: str):
+    current_user = get_current_user(token)
 
     return ResponseModel.success("获取当前用户头像地址成功", {"photo_url": current_user.photo_url})
 
@@ -232,7 +235,8 @@ async def logout(request: Request):
     return ResponseModel.success("注销成功")
 
 @api_user.get("/query_all", description="查询全部用户")
-async def query_all_user(current_user: User = Depends(get_current_user)):
+async def query_all_user(token: str):
+    current_user = get_current_user(token)
 
     if current_user.identify != ADMIN_ROLE:
         raise HTTPException(status_code=403, detail="无管理员权限！")
