@@ -47,8 +47,6 @@ register_tortoise(
     add_exception_handlers=True,  # 显示错误信息
 )
 
-
-
 @app.get("/")
 async def root():
     return {"message": "FastAPI启动成功, 这是一个接口！"}
