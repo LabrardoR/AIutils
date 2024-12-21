@@ -53,7 +53,7 @@ async def get_memory(new_dialogue_request : NewDialogueRequest, current_user: Us
         result = redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(current_user.user_id), 0)
         # todo 创建文件
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        history_dir = Path(__file__).resolve().parent.parent.parent / 'history'
+        history_dir = './static/history'
         if not os.path.exists(history_dir):
             os.makedirs(history_dir)
         file_name = f"{current_user.phone}_{timestamp}.json"
@@ -72,7 +72,7 @@ async def get_memory(new_dialogue_request : NewDialogueRequest, current_user: Us
 async def get_all_dialogues(current_user: User = Depends(get_current_user)):
     # 获取当前用户手机号
     phone = current_user.phone
-    history_dir = Path(__file__).resolve().parent.parent.parent / 'history'  # 使用 pathlib 获取 history 目录
+    history_dir = './static/history'
     print("目录:" + str(history_dir))
     if not os.path.exists(history_dir):
         raise HTTPException(status_code=404, detail="历史记录目录不存在")
@@ -108,7 +108,7 @@ async def get_dialogue(file_name: str, current_user: User = Depends(get_current_
 async def delete_dialogue(file_name: str, current_user: User = Depends(get_current_user)):
     # 获取当前用户手机号
     phone = current_user.phone
-    history_dir = Path(__file__).resolve().parent.parent.parent / 'history'  # 使用 pathlib 获取 history 目录
+    history_dir = './static/history'
     file_path = await is_file_exist(phone, file_name)
 
     try:
@@ -196,7 +196,7 @@ async def get_consumption(current_user: User = Depends(get_current_user)):
 
 
 async def is_file_exist(phone : str, file_name : str):
-    history_dir = './history'  # 假设历史文件存储在 history 目录下
+    history_dir = './static/history'  # 假设历史文件存储在 history 目录下
     # 检查文件名是否以当前手机号开头
     if not file_name.split('_')[0] == str(phone):
         raise HTTPException(status_code=403, detail="无权访问该文件")

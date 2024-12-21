@@ -7,11 +7,7 @@ from app.utils.llm.strategy import ChatStrategySelector
 import json
 import os
 import datetime
-from fastapi import Request
-from app.models import User
-from app.models.Role import RoleEnum
 from app.utils.redis import get_redis
-from app.utils.user import get_current_user
 from typing import Union, Generator
 
 redis_client = get_redis()
@@ -37,7 +33,7 @@ class Pipeline:
         self.select_memory(user_id)
 
         # 如果没有记忆且不是继续对话模式，则创建新会话文件
-        if not self.memory and redis_client.get(REDIS_AI_CHAT_NEW_DIALOGUE + str(user_id)) != '0':
+        if not self.memory and redis_client.get(REDIS_AI_CHAT_NEW_DIALOGUE + str(user_id)) == '0':
             self.messages = []  # 先初始化消息列表
             self.create_history_file(phone, user_id)
         elif self.memory:
@@ -68,17 +64,13 @@ class Pipeline:
         print("used_tokens: " + str(used_tokens))
 
     def select_memory(self, user_id):
-        # 检查是否有选择的对话文件
-        selected_file = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(user_id))
-        if selected_file and selected_file.endswith('.json'):
-            # 如果有选择的对话文件，强制使用记忆模式
-            redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(user_id), '0')
-            print(f"检测到选择的对话文件，启用记忆模式: {selected_file}")
-
         # 获取对话模式
         result = redis_client.get(REDIS_AI_CHAT_NEW_DIALOGUE + str(user_id))
-        if result == '0':
+
+        # 使用旧会话
+        if result and result == '0':
             # 获取当前选择的对话文件名
+            selected_file = redis_client.get(REDIS_AI_CHAT_DIALOGUE_NAME + str(user_id))
             if selected_file and selected_file.endswith('.json'):  # 确保文件名有效
                 # 更新对话名称为选择的文件
                 redis_client.set(REDIS_AI_CHAT_DIALOGUE_NAME + str(user_id), selected_file)
@@ -86,20 +78,20 @@ class Pipeline:
             self.load_memory_file(user_id)  # 选择记忆文件
             if self.memory:
                 self.history_file = self.memory_file  # 使用记忆文件作为历史文件
-
         else:
             print("未使用记忆功能。")
 
     def load_memory_file(self, user_id: str):
         """加载记忆文件"""
-        history_dir = Path(__file__).resolve().parent.parent.parent / 'history'  # 使用 pathlib 获取 history 目录
+        history_dir = "./static/history"   # 获取 history 目录
         try:
             # 获取指定的会话名称
-            file_name = redis_client.get(REDIS_AI_CHAT_DIALOGUE_NAME + user_id)
+            file_name = redis_client.get(REDIS_AI_CHAT_DIALOGUE_NAME + str(user_id))
             if not file_name:
                 print("警告：Redis中没有找到对话名称")
                 self.memory = []
                 return
+
             # print("llm_user: file_name: " + file_name)
 
             # 确保使用正确的文件名
@@ -112,7 +104,7 @@ class Pipeline:
 
             # 检查文件是否存在
             if not os.path.exists(self.memory_file):
-                # print(f"警告：指定的历史文件不存在: {self.memory_file}")
+                print(f"警告：指定的历史文件不存在: {self.memory_file}")
                 self.memory = []
                 self.memory_file = None
                 return
@@ -133,7 +125,7 @@ class Pipeline:
 
     def create_history_file(self, phone, user_id):
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        history_dir = Path(__file__).resolve().parent.parent.parent / 'history'
+        history_dir = './static/history'
         if not os.path.exists(history_dir):
             os.makedirs(history_dir)
 
@@ -191,7 +183,7 @@ class Pipeline:
             {"role": "user", "content": user_msg}
         ]
         return self.messages
-    # todo 记录 token
+
     def record_tokens(self, user_id: str, tokens: int):
         # 获取用户使用的语言模型
         language_model = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(user_id))
