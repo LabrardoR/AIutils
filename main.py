@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.api_test import api_test
+from app.api.aippt import api_ppt
 # web 服务器
 import uvicorn
 
@@ -29,6 +30,8 @@ app.include_router(api_ai, prefix="/ai", tags=["AI相关接口"])
 app.include_router(api_test, prefix="/test", tags=["测试接口，后期会删除"])
 
 app.include_router(api_upload, prefix="/upload", tags=["上传文件的接口"])
+
+app.include_router(api_ppt, prefix="/aippt", tags=["AI-PPT相关接口"])
 
 app.add_middleware(
     CORSMiddleware,

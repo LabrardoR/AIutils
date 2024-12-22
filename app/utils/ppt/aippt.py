@@ -139,7 +139,7 @@ class AIPPT():
             "style": style,    # 支持按照类型查询PPT 模板
             "color": color,   #  支持按照颜色查询PPT 模板
             "industry": industry,  # 支持按照行业查询PPT 模板
-            "pageNum": 2 ,
+            "pageNum": 1 ,
             "pageSize": 10
         }
 

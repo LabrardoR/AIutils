@@ -223,23 +223,38 @@ async def get_consumption(token: str):
     return {"data": consumption_data}
 
 @api_ai.post("/generate_mindmap", description="生成思维导图")
-async def generate_mindmap(token: str,text: str = Body(..., embed=True)):  # 使用Body将text参数包装在请求体中
+async def generate_mindmap(token : str ,text: str = Body(..., embed=True)):
     current_user = get_current_user(token)
     try:
-        # 创建临时目录用于存储生成的图片
-        with tempfile.TemporaryDirectory() as temp_dir:
-            # 生成思维导图
-            app = QApplication.instance() or QApplication([])
-            chat_instance = Summary()
+        app = QApplication.instance() or QApplication([])
+        chat_instance = Summary()
+        
+        try:
             md_result = chat_instance.generate_markdown(text)
+            if not isinstance(md_result, str):
+                raise ValueError("Markdown生成结果必须是字符串类型")
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Markdown生成失败: {str(e)}"
+            )
             
-            # 设置输出文件路径
-            output_path = os.path.join(temp_dir, "mind_map")
-            main_from_string(md_result, output_path)
+        # 修改存储路径为根目录下的mindmaps，并按账号和时间命名
+        mindmaps_dir = './mindmaps'
+        if not os.path.exists(mindmaps_dir):
+            os.makedirs(mindmaps_dir)
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        output_filename = f"{current_user.phone}_{timestamp}.png"
+        output_path = os.path.join(mindmaps_dir, output_filename)
+        
+        try:
+            main_from_string(md_result, os.path.splitext(output_path)[0])
             
-            # 返回生成的图片
+            if not os.path.exists(output_path):
+                raise FileNotFoundError("思维导图文件未生成")
+                
             return FileResponse(
-                f"{output_path}.png",
+                output_path,
                 media_type="image/png",
                 filename="mindmap.png",
                 headers={
@@ -247,9 +262,17 @@ async def generate_mindmap(token: str,text: str = Body(..., embed=True)):  # 使
                     "Access-Control-Expose-Headers": "Content-Disposition"
                 }
             )
-            
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"思维导图生成过程错误: {str(e)}"
+            )
+        
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"生成思维导图失败: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"生成思维导图失败: {str(e)}"
+        )
 
 
 async def is_file_exist(phone : str, file_name : str):
