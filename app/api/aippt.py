@@ -1,18 +1,27 @@
 
-import json
-import os
-from datetime import datetime, timedelta
-from pathlib import Path
-from fastapi.responses import StreamingResponse
+from user import get_current_user
 from fastapi import APIRouter, HTTPException, Depends, Request
-from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, \
-    REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_TOKEN_CONSUMPTION, ADMIN_ROLE
-from app.models.User import User
-from app.schemas.AI import StartChatRequest, SendMessageRequest, NewDialogueRequest
-from app.utils.redis import get_redis
-from app.utils.user import get_current_user, get_code, check_code
-from app.utils.llm_use import Send
+from app.secret import APPId, APISecret
+from app.ppt.aippt import AIPPT
+import json
+api_ppt = APIRouter()
 
-api_ai = APIRouter()
 
-redis_client = get_redis()
+
+@api_ppt.post("/create_ppt", description="创建PPT")
+async def create_ppt(token: str, text: str, style: str, color: str):
+    current_user = get_current_user(token)
+    aippt = AIPPT(APPId, APISecret, text, templateId=None)
+    theme_list=aippt.getTheme(style=style, color=color, industry='')
+    theme_list = json.loads(theme_list)
+    data = theme_list.get('data', {})
+    if "records" in data and len(data["records"]) > 0:
+        templateId = data["records"][0].get("templateIndexId", "")
+        print("templateIndexId: ", templateId)
+    else:
+        print("No theme found")
+    aippt.templateId=templateId
+    pptUrl=aippt.get_result()
+    return {"pptUrl": pptUrl}
+
+

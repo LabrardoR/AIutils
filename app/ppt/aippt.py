@@ -144,5 +144,7 @@ class AIPPT():
         }
 
         response = requests.request("GET", url=url, headers=self.header,json=body).text
-        print(response)
+        data=json.loads(response)
+        response = json.dumps(data, indent=4, ensure_ascii=False)
+        print("PPT主题列表：\n" + response)
         return response
