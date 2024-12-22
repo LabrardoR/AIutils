@@ -15,7 +15,7 @@ from fastapi import APIRouter, HTTPException, Depends, Request
 from pydantic import BaseModel
 
 from app.api.AI import is_file_exist
-from app.api.upload_img import func
+# from app.api.upload_img import func
 from app.config.constant import REDIS_AI_CHAT_NEW_DIALOGUE, REDIS_AI_CHAT_DIALOGUE_NAME
 from app.models.CAKEY import CAKEY
 from app.models.CAKEY_VIP import CAKEY_VIP

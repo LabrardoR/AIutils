@@ -13,9 +13,8 @@ class Summary:
             model=model,  # 使用传递的模型参数
             messages=messages
         )
-        # tokens = response.usage.total_tokens
-        return response.choices[0].message.content.strip()
-    #, tokens  # 返回 tokens
+        tokens = response.usage.total_tokens
+        return response.choices[0].message.content.strip(), tokens  # 返回 tokens
 
     def generate_markdown(self, input_text, model="gpt-4o-mini-2024-07-18"):
         messages = [
@@ -23,7 +22,7 @@ class Summary:
             {"role": "user", "content": input_text}
         ]
         response_text, tokens = self.chat(messages, model)
-        # print('tokens:', tokens)
+        print('tokens:', tokens)
         return response_text  # 返回生成的 Markdown
 
 
