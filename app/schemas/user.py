@@ -44,7 +44,6 @@ class UserPasswordLogin(BaseModel):
     password: str
 
 class UserUpdate(BaseModel):
-    user_id: UUID4
     username: Optional[str] = None
     phone: Optional[str] = None
     password: Optional[str] = None
