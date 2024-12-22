@@ -6,8 +6,8 @@ import json
 import os
 from datetime import datetime, timedelta
 from pathlib import Path
-from fastapi.responses import StreamingResponse
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi.responses import StreamingResponse, FileResponse
+from fastapi import APIRouter, HTTPException, Depends, Request, Body
 from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, \
     REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_TOKEN_CONSUMPTION, ADMIN_ROLE
 from app.models.User import User
@@ -15,6 +15,10 @@ from app.schemas.AI import StartChatRequest, SendMessageRequest, NewDialogueRequ
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code
 from app.utils.llm_use import Send
+from app.utils.mindmap.summary import Summary
+from app.utils.mindmap.draw import main_from_string
+from PyQt5.QtWidgets import QApplication
+import tempfile
 
 # 生成路由对象
 api_ai = APIRouter()
@@ -25,7 +29,10 @@ redis_client = get_redis()
 #    result = redis_client.set(REDIS_PATH + phone, str(code), ex=300)  # 过期时间五分钟
 
 @api_ai.get("/set_type/{type}", description="选择语言模型，目前规定只能选择数字1和2，分别为4o-mini和3.5-turbo")
-async def get_ai_type(type : int, current_user: User = Depends(get_current_user)):
+async def get_ai_type(type : int, token: str):
+
+    current_user = get_current_user(token)
+
     if type != 1 and type != 2:
         return {"message": "不支持的语言模型"}
     language_model = "gpt_4o_mini" if type == 1 else "gpt_3_5_turbo"
@@ -34,7 +41,8 @@ async def get_ai_type(type : int, current_user: User = Depends(get_current_user)
     return {f"message": f"设置语言模型为{language_model}！"}
 
 @api_ai.post("/new_dialogue", description="是否创建新会话，select==0不创建，==1创建，如果使用旧会话，需要传入旧会话名称")
-async def get_memory(new_dialogue_request : NewDialogueRequest, current_user: User = Depends(get_current_user)):
+async def get_memory(new_dialogue_request : NewDialogueRequest, token: str):
+    current_user = get_current_user(token)
     select = new_dialogue_request.select
     file_name = new_dialogue_request.file_name
 
@@ -69,7 +77,8 @@ async def get_memory(new_dialogue_request : NewDialogueRequest, current_user: Us
 
 
 @api_ai.get("/get_dialogue_list", description="获取所有历史会话列表")
-async def get_all_dialogues(current_user: User = Depends(get_current_user)):
+async def get_all_dialogues(token: str):
+    current_user = get_current_user(token)
     # 获取当前用户手机号
     phone = current_user.phone
     history_dir = './static/history'
@@ -88,7 +97,8 @@ async def get_all_dialogues(current_user: User = Depends(get_current_user)):
 
 
 @api_ai.get("/get_dialogue/{file_name}", description="获取当前用户某一具体历史会话")
-async def get_dialogue(file_name: str, current_user: User = Depends(get_current_user)):
+async def get_dialogue(file_name: str,token: str):
+    current_user = get_current_user(token)
     # 获取当前用户手机号
     phone = current_user.phone
 
@@ -105,7 +115,8 @@ async def get_dialogue(file_name: str, current_user: User = Depends(get_current_
     return {"file_name": file_name, "content": content}
 
 @api_ai.get("/delete_dialogue/{file_name}", description="删除当前用户某一历史会话")
-async def delete_dialogue(file_name: str, current_user: User = Depends(get_current_user)):
+async def delete_dialogue(file_name: str,token: str):
+    current_user = get_current_user(token)
     # 获取当前用户手机号
     phone = current_user.phone
     history_dir = './static/history'
@@ -122,7 +133,8 @@ async def delete_dialogue(file_name: str, current_user: User = Depends(get_curre
 
 
 @api_ai.post("/send_message", description="向AI提问")
-async def send_message(send_message_request : SendMessageRequest, current_user: User = Depends(get_current_user)):
+async def send_message(send_message_request : SendMessageRequest,token: str):
+    current_user = get_current_user(token)
     message = send_message_request.message
     if message is None:
         raise HTTPException(status_code=400, detail="信息不得为空！")
@@ -149,7 +161,8 @@ async def send_message(send_message_request : SendMessageRequest, current_user: 
 
 
 @api_ai.get("/consumption", description="查看当前用户token消耗情况")
-async def get_consumption(current_user: User = Depends(get_current_user)):
+async def get_consumption(token: str):
+    current_user = get_current_user(token)
     gpt_4o_mini_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_4o_mini:" + str(current_user.user_id))
     gpt_3_5_turbo_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_3_5_turbo:" + str(current_user.user_id))
 
@@ -162,7 +175,8 @@ async def get_consumption(current_user: User = Depends(get_current_user)):
     }
 
 @api_ai.get("/consumption_all", description="查看全部用户token消耗情况")
-async def get_consumption(current_user: User = Depends(get_current_user)):
+async def get_consumption(token: str):
+    current_user = get_current_user(token)
     if current_user.identify != ADMIN_ROLE :
         raise HTTPException(status_code=401, detail="无权限！")
 
@@ -191,6 +205,35 @@ async def get_consumption(current_user: User = Depends(get_current_user)):
         consumption_data.append(user_consumption)
 
     return {"data": consumption_data}
+
+@api_ai.post("/generate_mindmap", description="生成思维导图")
+async def generate_mindmap(token: str,text: str = Body(..., embed=True)):  # 使用Body将text参数包装在请求体中
+    current_user = get_current_user(token)
+    try:
+        # 创建临时目录用于存储生成的图片
+        with tempfile.TemporaryDirectory() as temp_dir:
+            # 生成思维导图
+            app = QApplication.instance() or QApplication([])
+            chat_instance = Summary()
+            md_result = chat_instance.generate_markdown(text)
+            
+            # 设置输出文件路径
+            output_path = os.path.join(temp_dir, "mind_map")
+            main_from_string(md_result, output_path)
+            
+            # 返回生成的图片
+            return FileResponse(
+                f"{output_path}.png",
+                media_type="image/png",
+                filename="mindmap.png",
+                headers={
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Expose-Headers": "Content-Disposition"
+                }
+            )
+            
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"生成思维导图失败: {str(e)}")
 
 
 

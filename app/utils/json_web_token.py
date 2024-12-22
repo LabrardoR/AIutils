@@ -39,23 +39,19 @@ def create_jwt(current_user: User):
     print(f"Generated JWT: {token}")
     return token
 
-# 解密 JWT Token 并验证
 def decode_jwt(token: str):
     try:
-        # 解码 JWT, 并验证签名
+        # 解码 JWT 并验证签名
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         logging.debug(f"Decoded JWT payload: {payload}")
         return payload
     except jwt.ExpiredSignatureError:
         logging.debug("Token 已过期!")
-    except jwt.InvalidTokenError:
-        logging.debug("Token 无效!")
-    return None
+        raise HTTPException(status_code=401, detail="Token 已过期")
+    except jwt.InvalidTokenError as e:
+        logging.debug(f"Token 无效! 错误信息: {e}")
+        raise HTTPException(status_code=401, detail="Token 无效")
+    except Exception as e:
+        logging.error(f"解码 JWT 时发生错误: {str(e)}")
+        raise HTTPException(status_code=400, detail="无效的 Token")
 
-# 提取 token 函数
-def get_jwt_from_header(request: Request):
-    authorization: str = request.headers.get("Authorization")
-    if not authorization:
-        raise HTTPException(status_code=403, detail="Token不存在或已丢失")
-    print("authorization:" + authorization)
-    return authorization

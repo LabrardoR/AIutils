@@ -6,6 +6,7 @@ import os
 import time
 
 from fastapi import APIRouter, HTTPException, Depends, Request, Response, UploadFile, Path
+from sqlalchemy.sql.functions import current_user
 
 from app.models.User import User
 from app.schemas.GeneralResponse import ResponseModel
@@ -17,8 +18,8 @@ api_upload= APIRouter()
 
 
 @api_upload.post("/profile_photo", description="上传/修改个人头像")
-async def upload_profile_photo(file : UploadFile, current_user : User = Depends(get_current_user)):
-
+async def upload_profile_photo(file : UploadFile, token : str):
+    current_user = get_current_user(token)
     phone = current_user.phone
     PROFILE_PHOTO_DIR = "./static/profile_photo"
     if not os.path.exists(PROFILE_PHOTO_DIR):
