@@ -35,3 +35,7 @@ Alipay_application_private_key = "MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAo
 # JWT 令牌加密时的颜值
 JWT_SECRET_KEY = "IjAsaF8xE1vx5nERVXsaaNBgkj2paAOzQRluPg8bIv4qMgfDfvJYaVYvKbNPTHqhkiG9w0BAQ"
 
+
+# aippt
+APPId = "6d5a0243"
+APISecret = "ZDlmNTc1NDI4OTU0Y2JhYjVkZmE5ZGUy"
