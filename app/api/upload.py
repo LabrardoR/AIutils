@@ -5,8 +5,7 @@ upload.py
 import os
 import time
 
-from fastapi import APIRouter, HTTPException, Depends, Request, Response, UploadFile, Path
-from sqlalchemy.sql.functions import current_user
+from fastapi import APIRouter, UploadFile
 
 from app.models.User import User
 from app.schemas.GeneralResponse import ResponseModel
@@ -39,6 +38,23 @@ async def upload_profile_photo(file : UploadFile, token : str):
 
     return ResponseModel.success("上传头像成功")
 
+@api_upload.post("/attachment_image", description="上传对话时的附件图片，只有gpt_4o_mini才能上传图片")
+async def upload_profile_photo(file : UploadFile, token : str):
+    current_user = get_current_user(token)
+    phone = current_user.phone
+    ATTACHMENT_IMAGE_DIR = "./static/attachment_image"
+    if not os.path.exists(ATTACHMENT_IMAGE_DIR):
+        os.makedirs(ATTACHMENT_IMAGE_DIR)
+
+    # 提取文件扩展名并重命名文件
+    file_name, file_extension = os.path.splitext(file.filename)  # 获取文件名和扩展名
+
+    print("file_extension: ", file_extension)
+    new_name = f"{phone}_{int(time.time())}{file_extension}"  # 使用新的文件名保留扩展名
+    # 保存文件到指定目录
+    file_path = await save_file(file, ATTACHMENT_IMAGE_DIR, new_name)
+
+    return ResponseModel.success("上传图片成功", {"image_path": file_path})
 
 
 

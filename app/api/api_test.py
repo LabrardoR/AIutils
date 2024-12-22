@@ -15,6 +15,7 @@ from fastapi import APIRouter, HTTPException, Depends, Request
 from pydantic import BaseModel
 
 from app.api.AI import is_file_exist
+from app.api.upload_img import func
 from app.config.constant import REDIS_AI_CHAT_NEW_DIALOGUE, REDIS_AI_CHAT_DIALOGUE_NAME
 from app.models.CAKEY import CAKEY
 from app.models.CAKEY_VIP import CAKEY_VIP
@@ -66,42 +67,10 @@ async def add_cakey_vip(add_cakey_vip_request: AddCakeyVIPRequest):
         i += 1
     return
 
+@api_test.post("/send_message")
+async def send_message(image_name):
+    await func(image_name)
 
-@api_test.post("/new_dialogue", description="是否创建新会话，select==0不创建，==1创建，如果使用旧会话，需要传入旧会话名称")
-async def get_memory(new_dialogue_request: NewDialogueRequest, request: Request,
-                     current_user: User = Depends(get_current_user)):
-    select = new_dialogue_request.select
-    file_name = new_dialogue_request.file_name
-
-    result = redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(current_user.user_id), 0)
-
-    # 创建新文件并返回
-    if select == 1:
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        history_dir = Path(__file__).resolve().parent.parent.parent / 'history'
-        print(f"历史文件目录路径: {history_dir}")
-
-        if not os.path.exists(history_dir):
-            os.makedirs(history_dir)
-        # 数据内容
-        data = [
-            {
-                "role": "assistant",
-                "content": "有什么可以帮忙的？"
-            }
-        ]
-
-        file_name = f"{current_user.phone}_{timestamp}.json"
-        history_file = os.path.join(history_dir, file_name)
-        with open(history_file, 'w', encoding='utf-8') as f:
-            json.dump(data, f, ensure_ascii=False, indent=4)
-
-        # 更新Redis中的对话名称
-        result = redis_client.set(REDIS_AI_CHAT_DIALOGUE_NAME + str(current_user.user_id), file_name)
-        print(f"已更新Redis中的对话名称: {file_name}")
-        return {"message": "创建新会话成功！", "file_name": file_name}
-    else:
-        return {"message" : "不创建"}
 
 # 生成一个强密钥
 def generate_secure_password(length: int = 50) -> str:
