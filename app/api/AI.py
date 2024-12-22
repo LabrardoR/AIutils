@@ -5,11 +5,14 @@ AI.py
 import json
 import os
 from datetime import datetime, timedelta
-from pathlib import Path
+
 from fastapi.responses import StreamingResponse, FileResponse
 from fastapi import APIRouter, HTTPException, Depends, Request, Body
 from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, \
     REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_TOKEN_CONSUMPTION, ADMIN_ROLE
+from app.config.prompt.prompt_code_helper import code_helper
+from app.config.prompt.prompt_data_analyze import data_analyze
+from app.config.prompt.prompt_teaching import teaching
 from app.models.User import User
 from app.schemas.AI import StartChatRequest, SendMessageRequest, NewDialogueRequest
 from app.utils.redis import get_redis
@@ -136,6 +139,19 @@ async def delete_dialogue(file_name: str,token: str):
 async def send_message(send_message_request : SendMessageRequest,token: str):
     current_user = get_current_user(token)
     message = send_message_request.message
+    prompt_type = send_message_request.prompt_type
+
+    prompt = ""
+    if prompt_type == "data_analyze":
+        prompt = data_analyze
+    elif prompt_type == "code_helper":
+        prompt = code_helper
+    elif prompt_type == "teaching":
+        prompt = teaching
+    else:
+        prompt = ""
+
+
     if message is None:
         raise HTTPException(status_code=400, detail="信息不得为空！")
 
@@ -149,14 +165,14 @@ async def send_message(send_message_request : SendMessageRequest,token: str):
 
     if send_message_request.stream:
         async def stream_response():
-            async for chunk in Send(type, message, phone, str(current_user.user_id), stream=True):
+            async for chunk in Send(type, message, prompt, phone, str(current_user.user_id), stream=True):
                 if chunk is not None:
                     yield chunk
         return StreamingResponse(stream_response(), media_type="text/event-stream")
     else:
         result = Send(type, message, phone, str(current_user.user_id))
         return result
-    result = Send(type, message, phone, str(current_user.user_id))
+    result = Send(type, message, prompt, phone, str(current_user.user_id))
     return {"response" : result}
 
 
@@ -234,8 +250,6 @@ async def generate_mindmap(token: str,text: str = Body(..., embed=True)):  # 使
             
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"生成思维导图失败: {str(e)}")
-
-
 
 
 async def is_file_exist(phone : str, file_name : str):

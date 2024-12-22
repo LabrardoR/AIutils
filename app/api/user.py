@@ -3,13 +3,11 @@ user.py
 存放用户相关接口，如登录注册修改信息等
 """
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
-from sqlalchemy.sql.functions import current_user
 from tortoise.exceptions import IntegrityError
 from tortoise.expressions import Q
 from app.models.User import User
 from app.schemas.GeneralResponse import ResponseModel
 from app.schemas.user import UserRegister, UserCodeLogin, UserPasswordLogin, UserReset, UserResponse, UserUpdate
-from app.secret import SERVER_ADDRESS, SERVER_PORT
 from app.utils.json_web_token import create_jwt
 from app.utils.redis import get_redis
 from app.utils.user import get_current_user, get_code, check_code, map_user_to_user_response, redis_client
@@ -163,40 +161,31 @@ async def reset(user_reset : UserReset):
 
 
 
-@api_user.post("/update", description="修改用户信息")
+@api_user.post("/update", description="修改用户信息，注意，不需要修改的字段无需传入；修改后的token会重新生成")
 async def update_user(user_update: UserUpdate,token: str):
     current_user = get_current_user(token)
     """
     修改用户信息接口：
-    1. 普通用户只能修改自己的信息。
-    2. 管理员可以修改任意用户的信息。
+    1. 修改自己的信息。
     3. 禁止修改不可更新的字段
     UserUpdate 字段
-    user_id: Optional[str] 禁止修改
     username: Optional[str] = None
     phone: Optional[str] = None
-    password: Optional[str] = None
     gender: Optional[int] = None
     email: Optional[str] = None
     """
+    user_id = current_user.user_id
     username = user_update.username
     phone = user_update.phone
     password = user_update.password
     gender = user_update.gender
     email = user_update.email
 
-    if user_update.user_id is None:
-        raise HTTPException(status_code=400, detail="信息有误")
-
-    # 验证权限：普通用户只能修改自己的信息
-    if current_user.identify != ADMIN_ROLE:  # 如果当前用户不是管理员
-        if user_update.user_id != current_user.user_id:
-            raise HTTPException(status_code=403, detail="没有权限修改其他用户的信息")
 
     # 查找原用户
-    original_user = await User.filter(id=user_update.user_id).first()
+    original_user = await User.filter(user_id=user_id).first()
     if not original_user:
-        raise HTTPException(status_code=404, detail="用户不存在，操作非法")
+        raise HTTPException(status_code=403, detail="用户不存在，操作非法")
 
     if username is None:
         username = original_user.username
@@ -210,9 +199,18 @@ async def update_user(user_update: UserUpdate,token: str):
         email = original_user.email
 
     # 更新数据库
-    user = await User.filter(id = user_update.user_id).update(phone = user_update.phone, username = username, password = md5(user_update.password), gender = user_update.gender, email = user_update.email)
-    token = create_jwt(user)
-    return ResponseModel.success("修改个人信息成功", {"current_user": current_user})
+    await User.filter(user_id = user_id).update(
+            phone = user_update.phone,
+            username = username,
+            password = md5(password),
+            gender = gender,
+            email = email
+    )
+    updated_user = await User.filter(user_id=user_id).first()
+    token = create_jwt(updated_user)
+    updated_user = map_user_to_user_response(updated_user)
+
+    return ResponseModel.success("修改个人信息成功", {"token":token, "updated_user": updated_user})
 
 
 @api_user.get("/profile", description="查看当前用户信息")

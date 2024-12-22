@@ -6,7 +6,7 @@ __pycache__/
 .idea/
 # C extensions
 *.so
-.history/
+.static/*/
 # Distribution / packaging
 .Python
 build/

@@ -4,14 +4,19 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="fix: 修复token失效的bug">
+    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/app/api/upload_img.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/upload.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/upload.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/user.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/api/AI.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/AI.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/api/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/user.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/schemas/AI.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/schemas/AI.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/utils/llm_use.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/llm_use.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/history/15100000000_20241214_200502.json" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/history/15104927730_20241213_214455.json" beforeDir="false" afterPath="$PROJECT_DIR$/static/history/15104927730_20241213_214455.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/history/15104927730_20241213_215518.json" beforeDir="false" afterPath="$PROJECT_DIR$/static/history/15104927730_20241213_215518.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/apitest.py" beforeDir="false" afterPath="$PROJECT_DIR$/test/apitest.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/static/history/18743967836_20241221_213228.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/upload_img.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -63,6 +68,10 @@
     &quot;accountId&quot;: &quot;d4dfb9ac-1307-4b25-a7a4-8d498b731f6c&quot;
   }
 }</component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/app/config/prompt/prompt_data_analyze.py" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/app/config/prompt/prompt_teaching.py" root0="FORCE_HIGHLIGHTING" />
+  </component>
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="CurrentFile" />
   </component>
@@ -78,47 +87,48 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Python.AI.executor&quot;: &quot;Run&quot;,
-    &quot;Python.alipay_config.executor&quot;: &quot;Run&quot;,
-    &quot;Python.api_test.executor&quot;: &quot;Run&quot;,
-    &quot;Python.apitest.executor&quot;: &quot;Run&quot;,
-    &quot;Python.llm_use.executor&quot;: &quot;Run&quot;,
-    &quot;Python.main.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.stream_fast_api.executor&quot;: &quot;Run&quot;,
-    &quot;Python.upload_img.executor&quot;: &quot;Run&quot;,
-    &quot;Python.user.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;deletionFromPopupRequiresConfirmation&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/headhead/Desktop/code/project/AIutils/static/profile_photo&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Python.AI.executor": "Run",
+    "Python.alipay_config.executor": "Run",
+    "Python.api_test.executor": "Run",
+    "Python.apitest.executor": "Run",
+    "Python.llm_use.executor": "Run",
+    "Python.main.executor": "Run",
+    "Python.stream_fast_api.executor": "Run",
+    "Python.upload_img.executor": "Run",
+    "Python.user.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "deletionFromPopupRequiresConfirmation": "false",
+    "git-widget-placeholder": "master",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "C:/Users/headhead/Desktop/code/project/AIutils/app/config/prompt",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true"
   },
-  &quot;keyToStringList&quot;: {
-    &quot;DatabaseDriversLRU&quot;: [
-      &quot;mysql&quot;
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "mysql"
     ]
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\headhead\Desktop\code\project\AIutils\app\config\prompt" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\static\profile_photo" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\app\utils" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\headhead\Desktop\code\project\AIutils\app\api" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\static\profile_photo" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\static" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\test" />
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\app\utils" />
-      <recent name="C:\Users\headhead\Desktop\code\project\AIutils" />
     </key>
   </component>
   <component name="RunManager" selected="Python.main">
@@ -237,7 +247,8 @@
       <workItem from="1734757189918" duration="29762000" />
       <workItem from="1734791628468" duration="957000" />
       <workItem from="1734792610589" duration="458000" />
-      <workItem from="1734856684869" duration="840000" />
+      <workItem from="1734856684869" duration="6729000" />
+      <workItem from="1734869160947" duration="3980000" />
     </task>
     <task id="LOCAL-00001" summary="完成用户登录、注册、注销、修改信息、找回密码部分">
       <option name="closed" value="true" />
@@ -343,7 +354,23 @@
       <option name="project" value="LOCAL" />
       <updated>1734792316617</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="feat: 新增AI对话时上传图片的接口">
+      <option name="closed" value="true" />
+      <created>1734860794967</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1734860794967</updated>
+    </task>
+    <task id="LOCAL-00015" summary="fix: 修复了无法修改用户信息的bug">
+      <option name="closed" value="true" />
+      <created>1734860853993</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1734860853993</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -402,7 +429,9 @@
     <MESSAGE value="fix: 修复AI对话时无法将内容写入json文件的bug" />
     <MESSAGE value="fix: 修复注销功能，删除部分代码" />
     <MESSAGE value="fix: 修复token失效的bug" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix: 修复token失效的bug" />
+    <MESSAGE value="feat: 新增AI对话时上传图片的接口" />
+    <MESSAGE value="fix: 修复了无法修改用户信息的bug" />
+    <option name="LAST_COMMIT_MESSAGE" value="" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -424,6 +453,6 @@
     <SUITE FILE_PATH="coverage/AIutils$api_test.coverage" NAME="api_test Coverage Results" MODIFIED="1734230401196" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app/api" />
     <SUITE FILE_PATH="coverage/AIutils$apitest.coverage" NAME="apitest Coverage Results" MODIFIED="1734701232057" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/test" />
     <SUITE FILE_PATH="coverage/AIutils$AI.coverage" NAME="AI Coverage Results" MODIFIED="1734154527041" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app/api" />
-    <SUITE FILE_PATH="coverage/AIutils$main.coverage" NAME="main Coverage Results" MODIFIED="1734792990594" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/AIutils$main.coverage" NAME="main Coverage Results" MODIFIED="1734873088018" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>
 </project>

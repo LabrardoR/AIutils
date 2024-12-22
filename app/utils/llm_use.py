@@ -1,5 +1,4 @@
 import logging
-from pathlib import Path
 from app.config.constant import REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_NEW_DIALOGUE, \
     REDIS_AI_CHAT_TOKEN_CONSUMPTION, LargeLanguageModelEnum
 from app.utils.llm import ChatStrategy
@@ -20,11 +19,12 @@ class Pipeline:
         self.history_file = None  # 添加历史文件属性
         self.memory = []  # 添加记忆属性
 
-    async def run(self, type, message, phone, user_id, stream: bool = False):
+    async def run(self, type, message, prompt, phone, user_id, stream: bool = False):
         """
         Args:
             type: 语言模型
             message: 用户消息
+            prompt: 提示词
             phone: 用户手机号
             user_id: 用户id
             stream: 是否流式，False默认非流式，True默认流式
@@ -43,6 +43,8 @@ class Pipeline:
 
         # 执行模型选择和对话
         self.select_model(type)
+        if not self.messages:
+            self.create_chat_messages(prompt, phone)
         my_msg = message
         self.messages.append({"role": "user", "content": my_msg})
 
@@ -168,19 +170,16 @@ class Pipeline:
             print("无效的选择，默认使用 gpt-4o-mini-2024-07-18")
             self.model = "gpt-4o-mini-2024-07-18"
 
-    def create_chat_messages(self, user_msg):
-        prompt = "Your prompt here"
+    def create_chat_messages(self, prompt, user_msg):
+
         characteristics = {
             "role": "assistant",
             "personality": "friendly",
             "knowledge_base": "general",
             "preferences": "helpful"
         }
-
         self.messages = [
             {"role": "system", "content": prompt},
-            {"role": "system", "content": json.dumps(characteristics)},
-            {"role": "user", "content": user_msg}
         ]
         return self.messages
 
@@ -217,7 +216,7 @@ class Pipeline:
                 redis_client.set(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id), tokens)
 
 
-async def Send(type : str, message : str, phone : str, user_id : str, stream: bool = False) -> Union[str, Generator[str, None, None]]:
+async def Send(type : str, message : str, prompt: str, phone : str, user_id : str, stream: bool = False) -> Union[str, Generator[str, None, None]]:
     # 选择聊天类型 (1: OpenAI, 2: Zhipu)
     chat_type = "1"
     if chat_type == "1":
@@ -235,5 +234,6 @@ async def Send(type : str, message : str, phone : str, user_id : str, stream: bo
     chat_strategy = selector.select_strategy(strategy_type)
     pipeline = Pipeline(chat_strategy)
 
-    async for chunk in pipeline.run(type, message, phone, user_id, stream):
+
+    async for chunk in pipeline.run(type, message, prompt, phone, user_id, stream):
         yield chunk
