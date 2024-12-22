@@ -1,8 +1,8 @@
 
-from user import get_current_user
-from fastapi import APIRouter, HTTPException, Depends, Request
+from app.utils.user import get_current_user
+from fastapi import APIRouter
 from app.secret import APPId, APISecret
-from app.ppt.aippt import AIPPT
+from app.utils.ppt.aippt import AIPPT
 import json
 api_ppt = APIRouter()
 
