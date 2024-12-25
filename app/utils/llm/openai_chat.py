@@ -1,14 +1,13 @@
 #-*- coding:utf-8 -*-
 from openai import AsyncOpenAI
-import json
 from . import ChatStrategy
 from typing import Union, Generator
-from app.secret import openapi_key
+from app.config.secret import config
 import tiktoken
 
 class OpenAIChat(ChatStrategy):
     def __init__(self):
-        self.api_key = openapi_key
+        self.api_key = config.openai_key
         self.client = AsyncOpenAI(api_key=self.api_key, base_url="https://aihubmix.com/v1")
 
     async def chat(self, messages, model, stream: bool = False) -> Union[str, Generator[str, None, None]]:

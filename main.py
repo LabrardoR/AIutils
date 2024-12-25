@@ -6,7 +6,6 @@ from app.api.purchase import api_pay
 from app.api.upload import api_upload
 from app.api.user import api_user
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.api_test import api_test
 from app.api.aippt import api_ppt
@@ -15,7 +14,6 @@ import uvicorn
 
 
 from app.config.db_config import mysql_config
-
 
 app = FastAPI()
 
@@ -53,6 +51,7 @@ register_tortoise(
 @app.get("/")
 async def root():
     return {"message": "FastAPI启动成功, 这是一个接口！"}
+
 
 
 

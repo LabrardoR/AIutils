@@ -1,12 +1,11 @@
 #-*- coding:utf-8 -*-
 from zhipuai import ZhipuAI
-import json
 from . import ChatStrategy
-from app.secret import zhipu_ai_key
+from app.config.secret import config
 
 class ZhipuChat(ChatStrategy):
     def __init__(self):
-        self.api_key = zhipu_ai_key
+        self.api_key = config.zhipu_ai_key
 
         self.client = ZhipuAI(api_key=self.api_key)
 

@@ -9,7 +9,7 @@ from fastapi import APIRouter, UploadFile
 
 from app.models.User import User
 from app.schemas.GeneralResponse import ResponseModel
-from app.secret import SERVER_ADDRESS, SERVER_PORT
+from app.config.secret import config
 from app.utils.user import get_current_user
 
 # 生成路由对象
@@ -33,7 +33,7 @@ async def upload_profile_photo(file : UploadFile, token : str):
     # 保存文件到指定目录
     file_path = await save_file(file, PROFILE_PHOTO_DIR, new_name)
     # todo
-    url = f"http://{SERVER_ADDRESS}:{SERVER_PORT}/profile_photo/{new_name}"
+    url = f"http://{config.SERVER_HOST}:{config.SERVER_PORT}/profile_photo/{new_name}"
     await User.filter(user_id = current_user.user_id).update(photo_url = url)
 
     return ResponseModel.success("上传头像成功")

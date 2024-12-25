@@ -21,7 +21,6 @@ from app.utils.llm_use import Send
 from app.utils.mindmap.summary import Summary
 from app.utils.mindmap.draw import main_from_string
 from PyQt5.QtWidgets import QApplication
-import tempfile
 
 # 生成路由对象
 api_ai = APIRouter()

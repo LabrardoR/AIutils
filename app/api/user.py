@@ -23,12 +23,12 @@ redis = get_redis()
 
 @api_user.get("/register_code", description="发送注册账号的验证码")
 async def register_code(phone : str):
-    code = await get_code(phone, REDIS_USER_RESET_CODE)
+    code = await get_code(phone, REDIS_USER_REGISTER_CODE)
     return ResponseModel.success("注册账号验证码发送成功", {"code": code})
 
 @api_user.get("/login_code", description="发送登录账号的验证码")
 async def login_code(phone : str):
-    code = await get_code(phone, REDIS_USER_RESET_CODE)
+    code = await get_code(phone, REDIS_USER_LOGIN_CODE)
     return ResponseModel.success("登录账号验证码发送成功", {"code": code})
 
 @api_user.get("/reset_code", description="发送找回（重置）密码的验证码")

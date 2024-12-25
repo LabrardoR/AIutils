@@ -1,18 +1,14 @@
 import logging
-from fastapi import Request
 
 import jwt
 from datetime import datetime, timedelta
-from typing import Dict
 
-from fastapi import Depends, HTTPException
-from fastapi.security import OAuth2PasswordBearer
-
+from fastapi import HTTPException
 
 from app.models import User
-from app.secret import JWT_SECRET_KEY
+from app.config.secret import config
 
-SECRET_KEY = JWT_SECRET_KEY  # 更改为更安全的密钥
+SECRET_KEY = config.JWT_SECRET_KEY  # 更改为更安全的密钥
 ALGORITHM = 'HS256'
 
 # 生成 JWT Token

@@ -2,7 +2,8 @@
 db_config.py
 存放数据库相关配置信息。如 MySQL，Redis
 """
-from app.secret import SERVER_ADDRESS, MYSQL_ACCOUNT, MYSQL_PASSWORD
+
+from app.config.secret import config
 
 mysql_config = {
         'connections': {
@@ -10,10 +11,10 @@ mysql_config = {
                 # 'engine': tortoise.backends.asyncpg, # PostgreSQL
                 'engine': 'tortoise.backends.mysql', # MySQL or Mariadb
                 'credentials': {
-                    'host': SERVER_ADDRESS,
-                    'port': '3306',
-                    'user': MYSQL_ACCOUNT,
-                    'password': MYSQL_PASSWORD,
+                    'host': config.MYSQL_HOST,
+                    'port': config.MYSQL_PORT,
+                    'user': config.MYSQL_ACCOUNT,
+                    'password': config.MYSQL_PASSWORD,
                     'database': 'AIutils',
                 }
             },

@@ -132,6 +132,11 @@ class Pipeline:
             os.makedirs(history_dir)
 
         file_name = f"{phone}_{timestamp}.json"
+
+        # 使用旧会话，只不过旧会话是空的
+        redis_client.set(REDIS_AI_CHAT_DIALOGUE_NAME + str(user_id), file_name)
+        redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + str(user_id), 0)
+
         self.history_file = os.path.join(history_dir, file_name)
 
         # 保存初始的空消息列表

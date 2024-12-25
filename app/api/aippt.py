@@ -1,7 +1,5 @@
-
-from app.utils.user import get_current_user
 from fastapi import APIRouter
-from app.secret import APPId, APISecret
+from app.config.secret import config
 from app.utils.ppt.aippt import AIPPT
 import json
 import random
@@ -11,7 +9,7 @@ api_ppt = APIRouter()
 
 @api_ppt.post("/create_ppt", description="创建PPT")
 async def create_ppt( text: str, style: str,color:str):
-    aippt = AIPPT(APPId, APISecret, text, templateId=None)
+    aippt = AIPPT(config.APPId, config.APISecret, text, templateId=None)
     theme_list=aippt.getTheme(style=style, color=color, industry='')
     theme_list = json.loads(theme_list)
     data = theme_list.get('data', {})
