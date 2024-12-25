@@ -4,39 +4,14 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="feat: 新增AI提问添加提示词的功能">
-      <change afterPath="$PROJECT_DIR$/app/api/upload_img.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/config/secret.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/static/attachment_image/15100000000_1734858536.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/static/history/15100000000_20241222_203213.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/static/history/15100000000_20241222_203258.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/static/history/15100000000_20241222_211249.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/static/history/15100000000_20241222_211356.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/static/history/15104927730_20241215_200032.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/static/profile_photo/dog.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/static/profile_photo/img.jpg" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="fix: 修复了AI对话时聊天内容写入错误对话的bug">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/AI.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/AI.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/aippt.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/aippt.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/upload.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/upload.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/config/db_config.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/config/db_config.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/secret.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/json_web_token.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/json_web_token.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/llm/openai_chat.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/llm/openai_chat.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/llm/zhipu_chat.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/llm/zhipu_chat.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/llm_use.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/llm_use.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/utils/redis.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/redis.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/config/secret.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/config/secret.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/utils/verification_code.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/verification_code.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/history/15100000000_20241214_200502.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/history/15104927730_20241213_214455.json" beforeDir="false" afterPath="$PROJECT_DIR$/static/history/15104927730_20241213_214455.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/history/15104927730_20241213_215518.json" beforeDir="false" afterPath="$PROJECT_DIR$/static/history/15104927730_20241213_215518.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/migrations/models/11_20241221141030_None.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/migrations/models/12_20241221141059_update.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/pyproject.toml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/static/history/18743967836_20241221_213228.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/upload_img.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/history/15104927730_20241213_214455.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/history/15104927730_20241213_215518.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -153,7 +128,7 @@
       <recent name="C:\Users\headhead\Desktop\code\project\AIutils\test" />
     </key>
   </component>
-  <component name="RunManager" selected="Python.main">
+  <component name="RunManager">
     <configuration name="api_test" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="AIutils" />
       <option name="ENV_FILES" value="" />
@@ -276,6 +251,7 @@
       <workItem from="1734967911390" duration="1126000" />
       <workItem from="1735018432755" duration="12053000" />
       <workItem from="1735047637289" duration="3815000" />
+      <workItem from="1735112512784" duration="2754000" />
     </task>
     <task id="LOCAL-00001" summary="完成用户登录、注册、注销、修改信息、找回密码部分">
       <option name="closed" value="true" />

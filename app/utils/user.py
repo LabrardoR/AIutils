@@ -6,7 +6,7 @@ import logging
 
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 
-
+from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_USER_LOGIN_CODE, REDIS_USER_RESET_CODE
 from app.models.User import User
 import random
 import time
@@ -15,6 +15,7 @@ import re
 from app.schemas.user import UserResponse, UserData
 from app.utils.json_web_token import decode_jwt
 from app.utils.redis import get_redis
+from app.utils.verification_code import SendSms
 
 redis_client = get_redis()
 
@@ -58,6 +59,21 @@ async def get_code(phone: str, REDIS_PATH: str):
     seed = timestamp + random.randint(0, 9999)
     # 生成随机验证码
     code = (seed % 900000) + 100000
+
+    # 发送验证码
+    # 注册
+    # SMS_476785298
+    # 登录
+    # SMS_476855314
+    # 重置密码
+    # SMS_476695363
+    if REDIS_PATH == REDIS_USER_REGISTER_CODE:
+        await SendSms.exec(phone, 'SMS_476785298', str(code))
+    elif REDIS_PATH == REDIS_USER_LOGIN_CODE:
+        await SendSms.exec(phone, 'SMS_476855314', str(code))
+    elif REDIS_PATH == REDIS_USER_RESET_CODE:
+        await SendSms.exec(phone, 'SMS_476695363', str(code))
+
 
     # 存储验证码到Redis中
     result = redis_client.set(REDIS_PATH + phone, str(code), ex=300)  # 过期时间五分钟
