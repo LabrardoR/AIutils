@@ -247,7 +247,16 @@ async def query_all_user(token: str):
     # 通过返回精简后的字段
     return ResponseModel.success("查询全部用户信息成功",{"user_list" : [map_user_to_user_response(user) for user in user_list]})
 
-@api_user
+@api_user.post("/update_password", description="输入原密码设定新密码")
+async def update_password(token: str, old_password: str, new_password : str):
+    current_user = get_current_user(token)
+    user = await User.filter(user_id=current_user.user_id).filter(password=md5(old_password)).first()
+    if user is None:
+        return ResponseModel.fail("原密码错误")
+
+    _ = await User.filter(user_id=current_user.user_id).update(password=md5(new_password))
+
+    return ResponseModel.success("修改密码成功")
 
 
 def generate_account():

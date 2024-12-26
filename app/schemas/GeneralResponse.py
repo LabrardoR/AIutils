@@ -11,7 +11,7 @@ class ResponseModel(BaseModel):
         return cls(message=message, data=data)
 
     @classmethod
-    def error(cls, message: str, data: Optional[dict] = None):
+    def fail(cls, message: str, data: Optional[dict] = None):
         return cls(message=message, data=data)
 
 
