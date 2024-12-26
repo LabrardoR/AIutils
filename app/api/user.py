@@ -2,6 +2,9 @@
 user.py
 存放用户相关接口，如登录注册修改信息等
 """
+import random
+import time
+
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from tortoise.exceptions import IntegrityError
 from tortoise.expressions import Q
@@ -77,6 +80,7 @@ async def register(user_register: UserRegister):
 
         try:
             newUser = await User.create(
+                account = generate_account(),
                 phone = phone,
                 username = username,
                 password = md5(password),
@@ -243,10 +247,15 @@ async def query_all_user(token: str):
     # 通过返回精简后的字段
     return ResponseModel.success("查询全部用户信息成功",{"user_list" : [map_user_to_user_response(user) for user in user_list]})
 
+@api_user
 
 
-
-
+def generate_account():
+    """基于时间戳和随机数生成唯一的7位账号"""
+    timestamp = int(time.time() * 1000)  # 获取毫秒级时间戳
+    random_suffix = random.randint(0, 99)  # 随机生成一个0到99的数字
+    account = str(timestamp)[-5:] + f"{random_suffix:02d}"  # 时间戳后5位 + 2位随机数
+    return account
 
 
 

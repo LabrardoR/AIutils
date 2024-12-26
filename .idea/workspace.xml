@@ -4,8 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="update: 接入短信验证码平台">
-      <change beforePath="$PROJECT_DIR$/app/utils/redis.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/redis.py" afterDir="false" />
+    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="fix: 修改Redis地址">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -269,7 +269,7 @@
       <workItem from="1734967911390" duration="1126000" />
       <workItem from="1735018432755" duration="12053000" />
       <workItem from="1735047637289" duration="3815000" />
-      <workItem from="1735112512784" duration="9134000" />
+      <workItem from="1735112512784" duration="11920000" />
     </task>
     <task id="LOCAL-00001" summary="完成用户登录、注册、注销、修改信息、找回密码部分">
       <option name="closed" value="true" />
@@ -407,7 +407,15 @@
       <option name="project" value="LOCAL" />
       <updated>1735122882436</updated>
     </task>
-    <option name="localTasksCounter" value="18" />
+    <task id="LOCAL-00018" summary="fix: 修改Redis地址">
+      <option name="closed" value="true" />
+      <created>1735124126798</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1735124126798</updated>
+    </task>
+    <option name="localTasksCounter" value="19" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -471,7 +479,8 @@
     <MESSAGE value="fix: 修复了无法修改用户信息的bug" />
     <MESSAGE value="feat: 新增AI提问添加提示词的功能" />
     <MESSAGE value="update: 接入短信验证码平台" />
-    <option name="LAST_COMMIT_MESSAGE" value="update: 接入短信验证码平台" />
+    <MESSAGE value="fix: 修改Redis地址" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix: 修改Redis地址" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
