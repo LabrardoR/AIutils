@@ -13,6 +13,9 @@ from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED
 from app.config.prompt.prompt_code_helper import code_helper
 from app.config.prompt.prompt_data_analyze import data_analyze
 from app.config.prompt.prompt_teaching import teaching
+from app.config.prompt.prompt_paper_writer import paper_writer
+from app.config.prompt.prompt_file_analyze import file_analyze
+from app.config.prompt.prompt_translator import translator
 from app.models.User import User
 from app.schemas.AI import StartChatRequest, SendMessageRequest, NewDialogueRequest
 from app.utils.redis import get_redis
@@ -155,6 +158,12 @@ async def send_message(send_message_request : SendMessageRequest,token: str):
         prompt = code_helper
     elif prompt_type == "teaching":
         prompt = teaching
+    elif prompt_type == "paper_writer":
+        prompt = paper_writer
+    elif prompt_type == "file_analyze":
+        prompt = file_analyze
+    elif prompt_type == "translator":
+        prompt = translator
     else:
         prompt = ""
 
