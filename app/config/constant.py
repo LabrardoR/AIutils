@@ -11,7 +11,17 @@ class LargeLanguageModelEnum(Enum):
     GPT_3_5_turbo = 2
     GPT_4o = 3
 
+MODEL_MAP = {
+    1: "gpt_4o_mini",
+    2: "gpt_3_5_turbo",
+    3: "gpt_4o"
+}
 
+MODEL_DETAILS = {
+    "1": "gpt-4o-mini-2024-07-18",
+    "2": "gpt-3.5-turbo",
+    "3": "gpt-4o-2024-11-20"
+}
 
 # 用于在 Redis 中区分存储的数据是属于哪一业务
 REDIS_USER_REGISTER_CODE = 'user:register:code:'
