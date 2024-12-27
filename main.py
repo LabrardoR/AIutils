@@ -2,6 +2,7 @@ from starlette.staticfiles import StaticFiles
 from tortoise.contrib.fastapi import register_tortoise
 
 from app.api.AI import api_ai
+from app.api.admin import api_admin
 from app.api.purchase import api_pay
 from app.api.upload import api_upload
 from app.api.user import api_user
@@ -20,6 +21,8 @@ app = FastAPI()
 app.mount("/profile_photo", StaticFiles(directory="./static/profile_photo"), name="用户头像")
 
 app.include_router(api_user, prefix="/user", tags=["用户接口"])
+
+app.include_router(api_admin, prefix="/admin", tags=["管理员接口"])
 
 app.include_router(api_pay, prefix="/pay", tags=["支付相关接口"])
 

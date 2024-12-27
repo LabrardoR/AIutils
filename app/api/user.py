@@ -168,7 +168,6 @@ async def reset(user_reset : UserReset):
     return ResponseModel.success("找回密码成功", {"phone" : phone})
 
 
-
 @api_user.post("/update", description="修改用户信息，注意，不需要修改的字段无需传入；修改后的token会重新生成")
 async def update_user(user_update: UserUpdate,token: str):
     current_user = get_current_user(token)
@@ -226,6 +225,7 @@ async def profile(token: str):
     current_user = get_current_user(token)
 
     return ResponseModel.success("获取当前用户信息成功", {"current_user": current_user})
+
 
 @api_user.get("/profile_photo", description="获取个人头像(地址)")
 async def get_profile_photo(token: str):

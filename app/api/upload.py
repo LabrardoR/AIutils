@@ -36,7 +36,7 @@ async def upload_profile_photo(file : UploadFile, token : str):
     url = f"http://{config.SERVER_HOST}:{config.SERVER_PORT}/profile_photo/{new_name}"
     await User.filter(user_id = current_user.user_id).update(photo_url = url)
 
-    return ResponseModel.success("上传头像成功")
+    return ResponseModel.success("上传头像成功",{"photo_url": url})
 
 @api_upload.post("/attachment_image", description="上传对话时的附件图片，只有gpt_4o_mini才能上传图片")
 async def upload_profile_photo(file : UploadFile, token : str):
