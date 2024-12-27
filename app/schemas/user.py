@@ -44,9 +44,8 @@ class UserPasswordLogin(BaseModel):
     password: str
 
 class UserUpdate(BaseModel):
+    account: Optional[str] = None
     username: Optional[str] = None
-    phone: Optional[str] = None
-    password: Optional[str] = None
     gender: Optional[int] = None  # 对应数据库中的 smallint
     email: Optional[str] = None
 

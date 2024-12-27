@@ -176,18 +176,14 @@ async def update_user(user_update: UserUpdate,token: str):
     1. 修改自己的信息。
     3. 禁止修改不可更新的字段
     UserUpdate 字段
-    username: Optional[str] = None
-    phone: Optional[str] = None
-    gender: Optional[int] = None
-    email: Optional[str] = None
+    account,username,gender,email
     """
     user_id = current_user.user_id
+
+    account = user_update.account
     username = user_update.username
-    phone = user_update.phone
-    password = user_update.password
     gender = user_update.gender
     email = user_update.email
-
 
     # 查找原用户
     original_user = await User.filter(user_id=user_id).first()
@@ -196,10 +192,8 @@ async def update_user(user_update: UserUpdate,token: str):
 
     if username is None:
         username = original_user.username
-    if phone is None:
-        phone = original_user.phone
-    if password is None:
-        password = original_user.password
+    if account is None:
+        account = original_user.account
     if gender is None:
         gender = original_user.gender
     if email is None:
@@ -207,9 +201,8 @@ async def update_user(user_update: UserUpdate,token: str):
 
     # 更新数据库
     await User.filter(user_id = user_id).update(
-            phone = user_update.phone,
+            account = account,
             username = username,
-            password = md5(password),
             gender = gender,
             email = email
     )
@@ -217,7 +210,21 @@ async def update_user(user_update: UserUpdate,token: str):
     token = create_jwt(updated_user)
     updated_user = map_user_to_user_response(updated_user)
 
-    return ResponseModel.success("修改个人信息成功", {"token":token, "updated_user": updated_user})
+    return ResponseModel.success("修改个人信息成功", {"token": token, "updated_user": updated_user})
+
+
+@api_user.get("/check_account", description="检查当前account是否已经存在")
+async def check_account_is_exist(account : str):
+    if not account:
+        return ResponseModel.fail("account 不得为空")
+    if len(account) != 7:
+        return ResponseModel.fail("account 必须为7位")
+    user = await User.filter(account=account).first()
+    if user:
+        ResponseModel.fail("该账号已被其他人使用")
+
+    return ResponseModel.success("该账号可用")
+
 
 
 @api_user.get("/profile", description="查看当前用户信息")
@@ -226,11 +233,10 @@ async def profile(token: str):
 
     return ResponseModel.success("获取当前用户信息成功", {"current_user": current_user})
 
-
 @api_user.get("/profile_photo", description="获取个人头像(地址)")
 async def get_profile_photo(token: str):
     current_user = get_current_user(token)
-
+    user = await User.filter(user_id=current_user.user_id).first()
     return ResponseModel.success("获取当前用户头像地址成功", {"photo_url": current_user.photo_url})
 
 @api_user.post("/logout", description="退出登录")
@@ -247,7 +253,6 @@ async def query_all_user(token: str):
     if current_user.identify != ADMIN_ROLE:
         raise HTTPException(status_code=403, detail="无管理员权限！")
     user_list = await User.filter().all()
-
 
     # 通过返回精简后的字段
     return ResponseModel.success("查询全部用户信息成功",{"user_list" : [map_user_to_user_response(user) for user in user_list]})

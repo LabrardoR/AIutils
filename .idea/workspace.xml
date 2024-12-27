@@ -4,8 +4,12 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="feat: 新增使用旧密码修改密码的接口">
+    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="feat: 新增发送站内信、查看站内信接口">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/api/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/admin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/api/upload.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/upload.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/api/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/user.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/schemas/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/schemas/user.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -36,21 +40,26 @@
       &quot;state&quot;: &quot;OPEN&quot;
     }
   ],
-  &quot;lastFilter&quot;: {
-    &quot;state&quot;: &quot;OPEN&quot;
-  }
+  &quot;lastFilter&quot;: {}
 }</component>
-  <component name="GitHubPullRequestState">{
-  &quot;prStates&quot;: [
+  <component name="GitHubPullRequestState"><![CDATA[{
+  "prStates": [
     {
-      &quot;id&quot;: {
-        &quot;id&quot;: &quot;PR_kwDONbXga86F-76J&quot;,
-        &quot;number&quot;: 2
+      "id": {
+        "id": "PR_kwDONbXga86F-76J",
+        "number": 2
       },
-      &quot;lastSeen&quot;: 1734789131672
+      "lastSeen": 1734789131672
+    },
+    {
+      "id": {
+        "id": "PR_kwDONbXga86GTNqx",
+        "number": 3
+      },
+      "lastSeen": 1735295548862
     }
   ]
-}</component>
+}]]></component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
     &quot;url&quot;: &quot;https://github.com/LabrardoR/AIutils.git&quot;,
@@ -272,7 +281,8 @@
       <workItem from="1735112512784" duration="11920000" />
       <workItem from="1735200261534" duration="2947000" />
       <workItem from="1735278953116" duration="303000" />
-      <workItem from="1735279829021" duration="325000" />
+      <workItem from="1735279829021" duration="8603000" />
+      <workItem from="1735295150817" duration="5199000" />
     </task>
     <task id="LOCAL-00001" summary="完成用户登录、注册、注销、修改信息、找回密码部分">
       <option name="closed" value="true" />
@@ -434,7 +444,23 @@
       <option name="project" value="LOCAL" />
       <updated>1735202196855</updated>
     </task>
-    <option name="localTasksCounter" value="21" />
+    <task id="LOCAL-00021" summary="feat: 验证码找回密码；新增gpt-4o模型；完善token消耗统计">
+      <option name="closed" value="true" />
+      <created>1735284380200</created>
+      <option name="number" value="00021" />
+      <option name="presentableId" value="LOCAL-00021" />
+      <option name="project" value="LOCAL" />
+      <updated>1735284380200</updated>
+    </task>
+    <task id="LOCAL-00022" summary="feat: 新增发送站内信、查看站内信接口">
+      <option name="closed" value="true" />
+      <created>1735294757793</created>
+      <option name="number" value="00022" />
+      <option name="presentableId" value="LOCAL-00022" />
+      <option name="project" value="LOCAL" />
+      <updated>1735294757793</updated>
+    </task>
+    <option name="localTasksCounter" value="23" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -468,9 +494,9 @@
             <State>
               <option name="COLUMN_ID_WIDTH">
                 <map>
-                  <entry key="Table.Default.Author.ColumnIdWidth" value="93" />
-                  <entry key="Table.Default.Date.ColumnIdWidth" value="106" />
-                  <entry key="Table.GitHub.CommitStatus.ColumnIdWidth" value="106" />
+                  <entry key="Table.Default.Author.ColumnIdWidth" value="72" />
+                  <entry key="Table.Default.Date.ColumnIdWidth" value="78" />
+                  <entry key="Table.GitHub.CommitStatus.ColumnIdWidth" value="77" />
                 </map>
               </option>
             </State>
@@ -501,7 +527,9 @@
     <MESSAGE value="fix: 修改Redis地址" />
     <MESSAGE value="fix: 修改了不能账号密码登录的bug" />
     <MESSAGE value="feat: 新增使用旧密码修改密码的接口" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat: 新增使用旧密码修改密码的接口" />
+    <MESSAGE value="feat: 验证码找回密码；新增gpt-4o模型；完善token消耗统计" />
+    <MESSAGE value="feat: 新增发送站内信、查看站内信接口" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: 新增发送站内信、查看站内信接口" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -524,6 +552,6 @@
     <SUITE FILE_PATH="coverage/AIutils$apitest.coverage" NAME="apitest Coverage Results" MODIFIED="1734701232057" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/test" />
     <SUITE FILE_PATH="coverage/AIutils$verification_code.coverage" NAME="verification_code Coverage Results" MODIFIED="1735121814106" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app/utils" />
     <SUITE FILE_PATH="coverage/AIutils$AI.coverage" NAME="AI Coverage Results" MODIFIED="1734154527041" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app/api" />
-    <SUITE FILE_PATH="coverage/AIutils$main.coverage" NAME="main Coverage Results" MODIFIED="1735202097168" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/AIutils$main.coverage" NAME="main Coverage Results" MODIFIED="1735299858967" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
   </component>
 </project>

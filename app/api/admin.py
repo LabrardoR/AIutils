@@ -56,9 +56,8 @@ async def send_message(token : str, mail_request : MailRequest):
 
 
 @api_admin.post("/get_message", description="查看站内信")
-async def send_message(token : str):
+async def get_message(token : str):
     current_user = get_current_user(token)
-
 
     file_path = os.path.join('./static', 'mail.json')
     try:
