@@ -30,7 +30,7 @@ redis_client = get_redis()
 #    # 存储验证码到Redis中
 #    result = redis_client.set(REDIS_PATH + phone, str(code), ex=300)  # 过期时间五分钟
 
-@api_ai.get("/set_type/{type}", description="选择语言模型，目前规定只能选择数字1和2，分别为4o-mini和3.5-turbo")
+@api_ai.get("/set_type/{type}", description="选择语言模型，1:4o-mini，2:3.5-turbo，3:gpt-4o")
 async def get_ai_type(type : int, token: str):
 
     current_user = get_current_user(token)
@@ -214,17 +214,20 @@ async def get_consumption(token: str):
         # 获取当前用户在不同语言模型的 token 消耗情况
         gpt_4o_mini_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + "gpt_4o_mini:" + str(user.user_id))
         gpt_3_5_turbo_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + "gpt_3_5_turbo:" + str(user.user_id))
+        gpt_4o_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + "gpt_4o:" + str(user.user_id))
 
         # 如果没有数据，默认设置为 0
         gpt_4o_mini_tokens = int(gpt_4o_mini_tokens) if gpt_4o_mini_tokens else 0
         gpt_3_5_turbo_tokens = int(gpt_3_5_turbo_tokens) if gpt_3_5_turbo_tokens else 0
+        gpt_4o_tokens = int(gpt_4o_tokens) if gpt_4o_tokens else 0
 
         # 将每个用户的 token 消耗情况保存到字典
         user_consumption = {
             "user_id": str(user.user_id),
             "username": user.username,
             "gpt_4o_mini_tokens": gpt_4o_mini_tokens,
-            "gpt_3_5_turbo_tokens": gpt_3_5_turbo_tokens
+            "gpt_3_5_turbo_tokens": gpt_3_5_turbo_tokens,
+            "gpt_4o_tokens": gpt_4o_tokens,
         }
         # 添加到结果列表
         consumption_data.append(user_consumption)

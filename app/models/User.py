@@ -10,10 +10,11 @@ from datetime import datetime, timedelta
 from tortoise.models import Model
 from tortoise import fields
 
-def generate_invitation_code(length=30):
+def generate_invitation_code(length=6):
     # 使用 secrets 生成一个包含字母和数字的随机字符串
     characters = string.ascii_letters + string.digits  # 可以根据需要增加字符集
-    return ''.join(secrets.choice(characters) for i in range(length))
+    digits = string.digits
+    return ''.join(secrets.choice(digits) for i in range(length))
 
 class User(Model):
     user_id = fields.UUIDField(pk=True, default=uuid.uuid4, index=True)

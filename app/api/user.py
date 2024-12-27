@@ -73,10 +73,14 @@ async def register(user_register: UserRegister):
         # todo 区分一级还是二级代理商
         add_points = 1000
         inviting_user = await User.filter(invitation_code=invitation_code).first()
+        # 邀请码有效
         if inviting_user:
-
             user_id = inviting_user.user_id
-            result = await User.filter(user_id=user_id).update(points=add_points)
+            old_points = inviting_user.points
+            result = await User.filter(user_id=user_id).update(points=add_points + old_points)
+
+        # 有邀请码，两个人都额外加 1000 分
+        add_points = add_points + 1000
 
         try:
             newUser = await User.create(
@@ -235,6 +239,7 @@ async def logout(token : str):
 
     return ResponseModel.success("注销成功")
 
+
 @api_user.get("/query_all", description="查询全部用户")
 async def query_all_user(token: str):
     current_user = get_current_user(token)
@@ -246,6 +251,7 @@ async def query_all_user(token: str):
 
     # 通过返回精简后的字段
     return ResponseModel.success("查询全部用户信息成功",{"user_list" : [map_user_to_user_response(user) for user in user_list]})
+
 
 @api_user.post("/update_password", description="输入原密码设定新密码")
 async def update_password(token: str, old_password: str, new_password : str):

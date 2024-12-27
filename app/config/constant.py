@@ -9,7 +9,7 @@ ADMIN_ROLE = 3
 class LargeLanguageModelEnum(Enum):
     GPT_4o_mini = 1
     GPT_3_5_turbo = 2
-
+    GPT_4o = 3
 
 
 
