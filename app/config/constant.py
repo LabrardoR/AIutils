@@ -14,7 +14,6 @@ class LargeLanguageModelEnum(Enum):
 MODEL_MAP = {
     1: "gpt_4o_mini",
     2: "gpt_3_5_turbo",
-    3: "gpt_4o"
     3: "gpt_4o",
     4: "gpt_4_turbo",
     5: "claude_3_5_sonnet"
@@ -23,7 +22,6 @@ MODEL_MAP = {
 MODEL_DETAILS = {
     "1": "gpt-4o-mini-2024-07-18",
     "2": "gpt-3.5-turbo",
-    "3": "gpt-4o-2024-11-20"
     "3": "gpt-4o-2024-11-20",
     "4":"gpt-4-turbo-2024-04-09",
     "5":"claude-3-5-sonnet-20241022"

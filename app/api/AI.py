@@ -30,7 +30,6 @@ redis_client = get_redis()
 #    # 存储验证码到Redis中
 #    result = redis_client.set(REDIS_PATH + phone, str(code), ex=300)  # 过期时间五分钟
 
-@api_ai.get("/set_type/{type}", description="选择语言模型，1:4o-mini，2:3.5-turbo，3:gpt-4o")
 @api_ai.get("/set_type/{type}", description="选择语言模型，1:4o-mini，2:3.5-turbo，3:gpt-4o，4:gpt-4-turbo")
 async def get_ai_type(type : int, token: str):
 
