@@ -38,11 +38,9 @@ async def get_ai_type(type : int, token: str):
 
     current_user = get_current_user(token)
 
-    language_model = MODEL_MAP.get(type, "gpt_4o_mini")
-    if type not in MODEL_MAP:
+    language_model = MODEL_MAP.get(str(type), "gpt_4o_mini")
+    if str(type) not in MODEL_MAP:
         return {"message": "不支持的语言模型"}
-
-
 
     result = redis_client.set(REDIS_AI_CHAT_SELECTED_TYPE + str(current_user.user_id), type)
     return {f"message": f"设置语言模型为{language_model}！"}

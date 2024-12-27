@@ -4,12 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="feat: 新增发送站内信、查看站内信接口">
+    <list default="true" id="fa74fc38-4f9b-4649-ae21-deae65a83a0f" name="Changes" comment="feat: 新增查看当前account是否已被使用；修改用户信息后都必须返回新token">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/admin.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/upload.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/upload.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/api/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/user.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/schemas/user.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/schemas/user.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/api/AI.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/api/AI.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/config/constant.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/config/constant.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/utils/llm_use.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/utils/llm_use.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -282,7 +281,7 @@
       <workItem from="1735200261534" duration="2947000" />
       <workItem from="1735278953116" duration="303000" />
       <workItem from="1735279829021" duration="8603000" />
-      <workItem from="1735295150817" duration="5199000" />
+      <workItem from="1735295150817" duration="7157000" />
     </task>
     <task id="LOCAL-00001" summary="完成用户登录、注册、注销、修改信息、找回密码部分">
       <option name="closed" value="true" />
@@ -460,7 +459,15 @@
       <option name="project" value="LOCAL" />
       <updated>1735294757793</updated>
     </task>
-    <option name="localTasksCounter" value="23" />
+    <task id="LOCAL-00023" summary="feat: 新增查看当前account是否已被使用；修改用户信息后都必须返回新token">
+      <option name="closed" value="true" />
+      <created>1735300627710</created>
+      <option name="number" value="00023" />
+      <option name="presentableId" value="LOCAL-00023" />
+      <option name="project" value="LOCAL" />
+      <updated>1735300627710</updated>
+    </task>
+    <option name="localTasksCounter" value="24" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -529,7 +536,8 @@
     <MESSAGE value="feat: 新增使用旧密码修改密码的接口" />
     <MESSAGE value="feat: 验证码找回密码；新增gpt-4o模型；完善token消耗统计" />
     <MESSAGE value="feat: 新增发送站内信、查看站内信接口" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat: 新增发送站内信、查看站内信接口" />
+    <MESSAGE value="feat: 新增查看当前account是否已被使用；修改用户信息后都必须返回新token" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat: 新增查看当前account是否已被使用；修改用户信息后都必须返回新token" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>

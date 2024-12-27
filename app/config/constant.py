@@ -2,21 +2,15 @@
 constant.py
 用于存放一些可能会经常被修改的常量
 """
-from enum import Enum
 
 ADMIN_ROLE = 3
 
-class LargeLanguageModelEnum(Enum):
-    GPT_4o_mini = 1
-    GPT_3_5_turbo = 2
-    GPT_4o = 3
-
 MODEL_MAP = {
-    1: "gpt_4o_mini",
-    2: "gpt_3_5_turbo",
-    3: "gpt_4o",
-    4: "gpt_4_turbo",
-    5: "claude_3_5_sonnet"
+    "1": "gpt_4o_mini",
+    "2": "gpt_3_5_turbo",
+    "3": "gpt_4o",
+    "4": "gpt_4_turbo",
+    "5": "claude_3_5_sonnet"
 }
 
 MODEL_DETAILS = {

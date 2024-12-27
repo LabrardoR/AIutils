@@ -1,6 +1,6 @@
 import logging
 from app.config.constant import REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_NEW_DIALOGUE, \
-    REDIS_AI_CHAT_TOKEN_CONSUMPTION, LargeLanguageModelEnum, MODEL_MAP,MODEL_DETAILS
+    REDIS_AI_CHAT_TOKEN_CONSUMPTION, MODEL_MAP,MODEL_DETAILS
 from app.utils.llm import ChatStrategy
 from app.utils.llm.strategy import ChatStrategySelector
 import json
@@ -189,8 +189,6 @@ class Pipeline:
         language_model = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(user_id))
         print("language_model:" + str(language_model))
         # 默认设置语言模型
-
-        
 
         language_model = MODEL_MAP.get(str(language_model), 'gpt_4o_mini')
         print(f"Using model: {language_model}")
