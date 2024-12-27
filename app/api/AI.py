@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from fastapi.responses import StreamingResponse, FileResponse
 from fastapi import APIRouter, HTTPException, Depends, Request, Body
 from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, \
-    REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_TOKEN_CONSUMPTION, ADMIN_ROLE
+    REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_TOKEN_CONSUMPTION, ADMIN_ROLE, MODEL_MAP
 from app.config.prompt.prompt_code_helper import code_helper
 from app.config.prompt.prompt_data_analyze import data_analyze
 from app.config.prompt.prompt_teaching import teaching
@@ -35,14 +35,8 @@ async def get_ai_type(type : int, token: str):
 
     current_user = get_current_user(token)
 
-    model_map = {
-        1: "gpt_4o_mini",
-        2: "gpt_3_5_turbo",
-        3: "gpt_4o"
-    }
-
-    language_model = model_map.get(type, "gpt_4o_mini")
-    if type not in model_map:
+    language_model = MODEL_MAP.get(type, "gpt_4o_mini")
+    if type not in MODEL_MAP:
         return {"message": "不支持的语言模型"}
 
 
@@ -186,23 +180,21 @@ async def send_message(send_message_request : SendMessageRequest,token: str):
 @api_ai.get("/consumption", description="查看当前用户token消耗情况")
 async def get_consumption(token: str):
     current_user = get_current_user(token)
-    gpt_4o_mini_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_4o_mini:" + str(current_user.user_id))
-    gpt_3_5_turbo_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_3_5_turbo:" + str(current_user.user_id))
-    gpt_4o_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_4o:" + str(current_user.user_id))
+    tokens = {}
+    for model_id, model_name in MODEL_MAP.items():
+        key = REDIS_AI_CHAT_TOKEN_CONSUMPTION + f"{model_name}:{current_user.user_id}"
+        token_count = redis_client.get(key)
+        tokens[model_name] = int(token_count) if token_count else 0
 
     return {
-        f"message" : f"用户{current_user.phone}的token消耗情况如下",
-        "tokens" : {
-            "gpt_4o_mini" : gpt_4o_mini_tokens,
-            "gpt_3_5_turbo" : gpt_3_5_turbo_tokens,
-            "gpt_4o" : gpt_4o_tokens
-        }
+        "message": f"用户{current_user.phone}的token消耗情况如下",
+        "tokens": tokens
     }
 
 @api_ai.get("/consumption_all", description="查看全部用户token消耗情况")
-async def get_consumption(token: str):
+async def get_consumption_all(token: str):
     current_user = get_current_user(token)
-    if current_user.identify != ADMIN_ROLE :
+    if current_user.identify != ADMIN_ROLE:
         raise HTTPException(status_code=401, detail="无权限！")
 
     user_list = await User.filter().all()
@@ -211,25 +203,15 @@ async def get_consumption(token: str):
     consumption_data = []
 
     for user in user_list:
-        # 获取当前用户在不同语言模型的 token 消耗情况
-        gpt_4o_mini_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + "gpt_4o_mini:" + str(user.user_id))
-        gpt_3_5_turbo_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + "gpt_3_5_turbo:" + str(user.user_id))
-        gpt_4o_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + "gpt_4o:" + str(user.user_id))
-
-        # 如果没有数据，默认设置为 0
-        gpt_4o_mini_tokens = int(gpt_4o_mini_tokens) if gpt_4o_mini_tokens else 0
-        gpt_3_5_turbo_tokens = int(gpt_3_5_turbo_tokens) if gpt_3_5_turbo_tokens else 0
-        gpt_4o_tokens = int(gpt_4o_tokens) if gpt_4o_tokens else 0
-
-        # 将每个用户的 token 消耗情况保存到字典
         user_consumption = {
             "user_id": str(user.user_id),
             "username": user.username,
-            "gpt_4o_mini_tokens": gpt_4o_mini_tokens,
-            "gpt_3_5_turbo_tokens": gpt_3_5_turbo_tokens,
-            "gpt_4o_tokens": gpt_4o_tokens,
+            "tokens": {}
         }
-        # 添加到结果列表
+        for model_id, model_name in MODEL_MAP.items():
+            key = REDIS_AI_CHAT_TOKEN_CONSUMPTION + f"{model_name}:{user.user_id}"
+            token_count = redis_client.get(key)
+            user_consumption["tokens"][model_name] = int(token_count) if token_count else 0
         consumption_data.append(user_consumption)
 
     return {"data": consumption_data}

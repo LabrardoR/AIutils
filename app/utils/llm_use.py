@@ -1,6 +1,6 @@
 import logging
 from app.config.constant import REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_NEW_DIALOGUE, \
-    REDIS_AI_CHAT_TOKEN_CONSUMPTION, LargeLanguageModelEnum
+    REDIS_AI_CHAT_TOKEN_CONSUMPTION, LargeLanguageModelEnum, MODEL_MAP,MODEL_DETAILS
 from app.utils.llm import ChatStrategy
 from app.utils.llm.strategy import ChatStrategySelector
 import json
@@ -166,13 +166,9 @@ class Pipeline:
 
     def select_model(self, type: str):
         """选择模型"""
-        model_map = {
-            "1": "gpt-4o-mini-2024-07-18",
-            "2": "gpt-3.5-turbo",
-            "3": "gpt-4o-2024-11-20"
-        }
-        self.model = model_map.get(type, "gpt-4o-mini-2024-07-18")
-        if type not in model_map:
+
+        self.model = MODEL_DETAILS.get(type, "gpt-4o-mini-2024-07-18")
+        if type not in MODEL_DETAILS:
             print("无效的选择，默认使用 gpt-4o-mini-2024-07-18")
 
     def create_chat_messages(self, prompt, user_msg):
@@ -194,13 +190,9 @@ class Pipeline:
         print("language_model:" + str(language_model))
         # 默认设置语言模型
 
-        model_map = {
-            '1': 'gpt_4o_mini',
-            '2': 'gpt_3_5_turbo',
-            '3': 'gpt_4o'
-        }
+        
 
-        language_model = model_map.get(str(language_model), 'gpt_4o_mini')
+        language_model = MODEL_MAP.get(str(language_model), 'gpt_4o_mini')
         print(f"Using model: {language_model}")
 
 
