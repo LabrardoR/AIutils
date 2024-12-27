@@ -35,9 +35,17 @@ async def get_ai_type(type : int, token: str):
 
     current_user = get_current_user(token)
 
-    if type != 1 and type != 2:
+    model_map = {
+        1: "gpt_4o_mini",
+        2: "gpt_3_5_turbo",
+        3: "gpt_4o"
+    }
+
+    language_model = model_map.get(type, "gpt_4o_mini")
+    if type not in model_map:
         return {"message": "不支持的语言模型"}
-    language_model = "gpt_4o_mini" if type == 1 else "gpt_3_5_turbo"
+
+
 
     result = redis_client.set(REDIS_AI_CHAT_SELECTED_TYPE + str(current_user.user_id), type)
     return {f"message": f"设置语言模型为{language_model}！"}
@@ -180,12 +188,14 @@ async def get_consumption(token: str):
     current_user = get_current_user(token)
     gpt_4o_mini_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_4o_mini:" + str(current_user.user_id))
     gpt_3_5_turbo_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_3_5_turbo:" + str(current_user.user_id))
+    gpt_4o_tokens = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION +  "gpt_4o:" + str(current_user.user_id))
 
     return {
         f"message" : f"用户{current_user.phone}的token消耗情况如下",
         "tokens" : {
             "gpt_4o_mini" : gpt_4o_mini_tokens,
-            "gpt_3_5_turbo" : gpt_3_5_turbo_tokens
+            "gpt_3_5_turbo" : gpt_3_5_turbo_tokens,
+            "gpt_4o" : gpt_4o_tokens
         }
     }
 

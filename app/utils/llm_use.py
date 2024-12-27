@@ -166,14 +166,14 @@ class Pipeline:
 
     def select_model(self, type: str):
         """选择模型"""
-        self.model = type
-        if self.model == "1":
-            self.model = "gpt-4o-mini-2024-07-18"
-        elif self.model == "2":
-            self.model = "gpt-3.5-turbo"
-        else:
+        model_map = {
+            "1": "gpt-4o-mini-2024-07-18",
+            "2": "gpt-3.5-turbo",
+            "3": "gpt-4o-2024-11-20"
+        }
+        self.model = model_map.get(type, "gpt-4o-mini-2024-07-18")
+        if type not in model_map:
             print("无效的选择，默认使用 gpt-4o-mini-2024-07-18")
-            self.model = "gpt-4o-mini-2024-07-18"
 
     def create_chat_messages(self, prompt, user_msg):
 
@@ -193,15 +193,16 @@ class Pipeline:
         language_model = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(user_id))
         print("language_model:" + str(language_model))
         # 默认设置语言模型
-        if not language_model or language_model == '1':
-            language_model = "gpt_4o_mini"
-            print("gpt_4o_mini")
-        elif language_model == '2':
-            language_model = "gpt_3_5_turbo"
-            print("gpt_3_5_turbo")
-        else:
-            # 如果语言模型有其他非法值，可以抛出异常或做日志记录
-            language_model = "gpt_4o_mini"  # 设置默认值
+
+        model_map = {
+            '1': 'gpt_4o_mini',
+            '2': 'gpt_3_5_turbo',
+            '3': 'gpt_4o'
+        }
+
+        language_model = model_map.get(str(language_model), 'gpt_4o_mini')
+        print(f"Using model: {language_model}")
+
 
         # 获取之前记录的 token 消耗情况
         result = redis_client.get(REDIS_AI_CHAT_TOKEN_CONSUMPTION + language_model + ":" + str(user_id))

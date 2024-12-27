@@ -8,7 +8,7 @@ import tiktoken
 class OpenAIChat(ChatStrategy):
     def __init__(self):
         self.api_key = config.openai_key
-        self.client = AsyncOpenAI(api_key=self.api_key, base_url="https://aihubmix.com/v1")
+        self.client = AsyncOpenAI(api_key=self.api_key, base_url="https://chatapi.zjt66.top/v1")
 
     async def chat(self, messages, model, stream: bool = False) -> Union[str, Generator[str, None, None]]:
         '''
