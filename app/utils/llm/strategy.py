@@ -11,6 +11,9 @@ class ChatStrategySelector:
         if config.get("zhipu", {}).get("enable", False):
             from .zhipu_chat import ZhipuChat
             self.enabled_strategies.append(ZhipuChat())
+        if config.get("anthropic", {}).get("enable", False):
+            from .anthropic_chat import ClaudeChat
+            self.enabled_strategies.append(ClaudeChat())
 
     def select_strategy(self, strategy_type: str) -> ChatStrategy:
         available_strategies = [strategy.__class__.__name__ for strategy in self.enabled_strategies]

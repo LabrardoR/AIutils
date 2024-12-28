@@ -213,17 +213,24 @@ class Pipeline:
 
 
 async def Send(type : str, message : str, prompt: str, phone : str, user_id : str, stream: bool = False) -> Union[str, Generator[str, None, None]]:
-    # 选择聊天类型 (1: OpenAI, 2: Zhipu)
-    chat_type = "1"
+    # 根据模型类型选择聊天类型
+    chat_type = "3"  # 默认为Claude
+    if type in ["1", "2", "3", "4"]:  # 4o-mini, 3.5-turbo, gpt-4o, gpt-4-turbo
+        chat_type = "1"  # OpenAI
+    elif type == "5":  # claude_3_5
+        chat_type = "3"  # Claude
+
     if chat_type == "1":
         strategy_type = "OpenAIChat"
     elif chat_type == "2":
         strategy_type = "ZhipuChat"
-
+    elif chat_type == "3":
+        strategy_type = "ClaudeChat"
 
     config = {
         "openai": {"enable": chat_type == "1"},
-        "zhipu": {"enable": chat_type == "2"}
+        "zhipu": {"enable": chat_type == "2"},
+        "anthropic": {"enable": chat_type == "3"}
     }
 
     selector = ChatStrategySelector(config)

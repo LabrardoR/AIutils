@@ -165,7 +165,7 @@ async def send_message(send_message_request : SendMessageRequest,token: str):
 
     type = redis_client.get(REDIS_AI_CHAT_SELECTED_TYPE + str(current_user.user_id))
     # 如果未设置，默认将语言模型设为 "1"
-    if not type:
+    if not type or type not in ["1", "2", "3", "4", "5"]:
         type = "1"
 
     phone = current_user.phone
