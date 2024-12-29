@@ -1,3 +1,7 @@
+# web 服务器
+import uvicorn
+import os
+
 from starlette.staticfiles import StaticFiles
 from tortoise.contrib.fastapi import register_tortoise
 
@@ -10,11 +14,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.api_test import api_test
 from app.api.aippt import api_ppt
-# web 服务器
-import uvicorn
-
-
 from app.config.db_config import mysql_config
+
+os.makedirs("static/profile_photo", exist_ok=True)
+os.makedirs("static/history", exist_ok=True)
+os.makedirs("static/conversation_summary", exist_ok=True)
 
 app = FastAPI()
 

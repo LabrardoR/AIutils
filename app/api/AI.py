@@ -51,7 +51,6 @@ async def get_memory(new_dialogue_request : NewDialogueRequest, token: str):
     select = new_dialogue_request.select
     file_name = new_dialogue_request.file_name
 
-
     if select == 0: # 不创建新会话
         # 检查文件是否合法
         file_path = await is_file_exist(current_user.phone, file_name)
@@ -87,18 +86,35 @@ async def get_all_dialogues(token: str):
     # 获取当前用户手机号
     phone = current_user.phone
     history_dir = './static/history'
+    summary_dir = './static/conversation_summary'
     print("目录:" + str(history_dir))
     if not os.path.exists(history_dir):
         raise HTTPException(status_code=404, detail="历史记录目录不存在")
 
     # 查找所有以 phone 开头的文件
     files = [f for f in os.listdir(history_dir) if f.startswith(str(phone)) and f.endswith('.json')]
+    
+    summary_map = {}
+    for f in os.listdir(summary_dir):
+        fname = f.replace('_summary', '')
+        if fname.startswith(str(phone)):
+            summary_info = ""
+            try:
+                with open(os.path.join(summary_dir, f), 'r', encoding='utf-8') as file:
+                    summary_info = file.read()
+            except BaseException:
+                pass
+            summary_map[fname] = summary_info
 
     if not files:
         raise HTTPException(status_code=404, detail="没有找到历史会话文件")
 
     # 返回文件名列表
-    return {"phone": phone, "files": files}
+    return {
+        "phone": phone, 
+        "files": files,
+        "summarys": summary_map
+    }
 
 
 @api_ai.get("/get_dialogue/{file_name}", description="获取当前用户某一具体历史会话")
@@ -169,8 +185,6 @@ async def send_message(send_message_request : SendMessageRequest,token: str):
         type = "1"
 
     phone = current_user.phone
-    print(phone)
-
     if send_message_request.stream:
         async def stream_response():
             async for chunk in Send(type, message, prompt, phone, str(current_user.user_id), stream=True):

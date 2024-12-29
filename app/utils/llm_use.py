@@ -31,16 +31,18 @@ class Pipeline:
         """
         # 检查是否加载记忆
         self.select_memory(user_id)
-
+        
+        is_new_conversation = True
+        history_file_name = ""
         # 如果没有记忆且不是继续对话模式，则创建新会话文件
         if not self.memory and redis_client.get(REDIS_AI_CHAT_NEW_DIALOGUE + str(user_id)) == '0':
             self.messages = []  # 先初始化消息列表
-            self.create_history_file(phone, user_id)
+            history_file_name = self.create_history_file(phone, user_id)
         elif self.memory:
             # 如果有记忆，使用已存在的历史文件
             self.messages = self.memory
+            is_new_conversation = False
             # history_file 已经在 load_memory_file 中设置
-
         # 执行模型选择和对话
         self.select_model(type)
         if not self.messages:
@@ -64,6 +66,28 @@ class Pipeline:
 
         self.record_tokens(user_id, used_tokens)
         print("used_tokens: " + str(used_tokens))
+        
+        # summary
+        PROMPT = f"""
+Here are a conversation between a user and an AI assistant. Please summary this conversation in 10 words.
+
+Limit:
+1. the output must be Chinese
+2. Only output the summary, do not output any other information.
+3. Don't add any punctuation marks.
+{str(self.messages)}
+"""
+        if is_new_conversation:
+            summary_result = ""
+            async for chunk, token in self.chat_strategy.chat([{
+                "role": "assistant",
+                "content": PROMPT
+            }], self.model, stream):
+                summary_result += chunk
+            
+            with open(f"static/conversation_summary/{history_file_name}_summary", encoding="utf-8", mode="w") as f:
+                f.write(summary_result)
+            
 
     def select_memory(self, user_id):
         # 获取对话模式
@@ -125,7 +149,7 @@ class Pipeline:
             redis_client.delete(REDIS_AI_CHAT_DIALOGUE_NAME + user_id)
             redis_client.set(REDIS_AI_CHAT_NEW_DIALOGUE + user_id, '1')
 
-    def create_history_file(self, phone, user_id):
+    def create_history_file(self, phone, user_id) -> str:
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         history_dir = './static/history'
         if not os.path.exists(history_dir):
@@ -151,6 +175,8 @@ class Pipeline:
 
         except Exception as e:
             print(f"创建历史记录文件失败: {str(e)}")
+            
+        return file_name
 
     def update_history_file(self):
         if not self.history_file:
