@@ -1,0 +1,10 @@
+version: '3.8'
+
+services:
+  astrbot:
+    image: headhead/aiutils:latest
+    container_name: aiutils
+    ports:
+      - 8000:8000
+    volumes:
+      - ./static:/static
