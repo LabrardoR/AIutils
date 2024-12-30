@@ -38,6 +38,8 @@ app.include_router(api_upload, prefix="/upload", tags=["上传文件的接口"])
 
 app.include_router(api_ppt, prefix="/aippt", tags=["AI-PPT相关接口"])
 
+app.include_router(api_ppt, prefix="/upload_file", tags=["上传文件"])
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # 允许所有来源
