@@ -26,6 +26,7 @@ from app.utils.mindmap.draw import main_from_string
 from PyQt5.QtWidgets import QApplication
 from uuid import uuid4
 from app.utils.upload.uploadPicture import PictureUploader
+from app.utils.upload.strategy_selector import StrategySelector
 
 # 生成路由对象
 api_ai = APIRouter()
@@ -277,7 +278,7 @@ async def generate_mindmap(token : str ,text: str = Body(..., embed=True)):
             detail=f"生成思维导图失败: {str(e)}"
         )
 
-@api_ai.post("/upload_file", description="上传图片到指定历史会话并返回描述")
+@api_ai.post("/upload_file", description="上传文件到指定历史会话并返回描述")
 async def upload_file(token: str, file_name: str = Body(default=None), file: UploadFile = File(...)):
     try:
         current_user = get_current_user(token)
@@ -297,8 +298,8 @@ async def upload_file(token: str, file_name: str = Body(default=None), file: Upl
             file_path = await is_file_exist(current_user.phone, file_name)
         
         # 验证文件类型
-        allowed_extensions = {'.jpg', '.jpeg', '.png', '.gif'}
         file_ext = os.path.splitext(file.filename)[1].lower()
+        allowed_extensions = {'.jpg', '.jpeg', '.png', '.gif', '.txt', '.md', '.doc', '.docx', '.pdf'}
         if file_ext not in allowed_extensions:
             raise HTTPException(status_code=400, detail="不支持的文件类型")
         
@@ -319,9 +320,10 @@ async def upload_file(token: str, file_name: str = Body(default=None), file: Upl
             f.write(file_content)
 
         try:
-            # 调用图片分析 - 修改这里使用正确的方法名
-            pic_uploader = PictureUploader()
-            description = await pic_uploader.analyze_content(save_path)  # 使用analyze_content而不是analyze_image
+            # 使用策略选择器选择合适的文件处理类
+            strategy_selector = StrategySelector()
+            uploader = strategy_selector.get_uploader(file_ext)
+            description = await uploader.analyze_content(save_path)
             
             # 更新历史记录
             try:
@@ -332,7 +334,7 @@ async def upload_file(token: str, file_name: str = Body(default=None), file: Upl
                 data.append({
                     "role": "upload",
                     "content": description,
-                    "image_path": f"/files/{safe_filename}",
+                    "file_path": f"/files/{safe_filename}",
                     "timestamp": datetime.now().isoformat()
                 })
                 
@@ -349,14 +351,14 @@ async def upload_file(token: str, file_name: str = Body(default=None), file: Upl
                 "message": "上传成功",
                 "file_name": file_name,  # 返回文件名，特别是在新创建的情况下
                 "description": description,
-                "image_url": f"/files/{safe_filename}"
+                "file_url": f"/files/{safe_filename}"
             }
             
         except Exception as e:
             # 清理失败的上传
             if os.path.exists(save_path):
                 os.remove(save_path)
-            raise HTTPException(status_code=500, detail=f"图片处理失败: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"文件处理失败: {str(e)}")
             
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"上传处理失败: {str(e)}")
