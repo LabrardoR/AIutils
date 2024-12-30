@@ -7,7 +7,7 @@ import os
 from datetime import datetime, timedelta
 
 from fastapi.responses import StreamingResponse, FileResponse
-from fastapi import APIRouter, HTTPException, Depends, Request, Body
+from fastapi import APIRouter, HTTPException, Depends, Request, Body, UploadFile, File
 from app.config.constant import REDIS_USER_REGISTER_CODE, REDIS_AI_CHAT_SELECTED_TYPE, REDIS_AI_CHAT_NEW_DIALOGUE, \
     REDIS_AI_CHAT_DIALOGUE_NAME, REDIS_AI_CHAT_TOKEN_CONSUMPTION, ADMIN_ROLE, MODEL_MAP
 from app.config.prompt.prompt_code_helper import code_helper
@@ -24,6 +24,9 @@ from app.utils.llm_use import Send
 from app.utils.mindmap.summary import Summary
 from app.utils.mindmap.draw import main_from_string
 from PyQt5.QtWidgets import QApplication
+from uuid import uuid4
+from app.utils.upload.uploadPicture import PictureUploader
+from app.utils.upload.strategy_selector import StrategySelector
 
 # 生成路由对象
 api_ai = APIRouter()
@@ -289,6 +292,90 @@ async def generate_mindmap(token : str ,text: str = Body(..., embed=True)):
             detail=f"生成思维导图失败: {str(e)}"
         )
 
+@api_ai.post("/upload_file", description="上传文件到指定历史会话并返回描述")
+async def upload_file(token: str, file_name: str = Body(default=None), file: UploadFile = File(...)):
+    try:
+        current_user = get_current_user(token)
+        
+        # 如果file_name为空，创建新的历史记录文件
+        if not file_name:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            history_dir = './static/history'
+            if not os.path.exists(history_dir):
+                os.makedirs(history_dir)
+            file_name = f"{current_user.phone}_{timestamp}.json"
+            file_path = os.path.join(history_dir, file_name)
+            # 创建新的空历史记录
+            with open(file_path, 'w', encoding='utf-8') as f:
+                json.dump([], f)
+        else:
+            file_path = await is_file_exist(current_user.phone, file_name)
+        
+        # 验证文件类型
+        file_ext = os.path.splitext(file.filename)[1].lower()
+        allowed_extensions = {'.jpg', '.jpeg', '.png', '.gif', '.txt', '.md', '.doc', '.docx', '.pdf'}
+        if file_ext not in allowed_extensions:
+            raise HTTPException(status_code=400, detail="不支持的文件类型")
+        
+        # 确保上传目录存在
+        upload_dir = "files"
+        os.makedirs(upload_dir, exist_ok=True)
+        
+        # 生成安全的文件名
+        safe_filename = f"{uuid4().hex}{file_ext}"
+        save_path = os.path.join(upload_dir, safe_filename)
+        
+        # 保存文件并限制大小
+        file_content = await file.read()
+        if len(file_content) > 10 * 1024 * 1024:  # 10MB限制
+            raise HTTPException(status_code=400, detail="文件大小超过限制")
+            
+        with open(save_path, "wb") as f:
+            f.write(file_content)
+
+        try:
+            # 使用策略选择器选择合适的文件处理类
+            strategy_selector = StrategySelector()
+            uploader = strategy_selector.get_uploader(file_ext)
+            description = await uploader.analyze_content(save_path)
+            
+            # 更新历史记录
+            try:
+                with open(file_path, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                    
+                # 添加新的消息记录
+                data.append({
+                    "role": "upload",
+                    "content": description,
+                    "file_path": f"/files/{safe_filename}",
+                    "timestamp": datetime.now().isoformat()
+                })
+                
+                # 安全写入文件
+                temp_file = f"{file_path}.tmp"
+                with open(temp_file, 'w', encoding='utf-8') as f:
+                    json.dump(data, f, ensure_ascii=False, indent=4)
+                os.replace(temp_file, file_path)
+                
+            except json.JSONDecodeError:
+                raise HTTPException(status_code=500, detail="历史记录文件损坏")
+                
+            return {
+                "message": "上传成功",
+                "file_name": file_name,  # 返回文件名，特别是在新创建的情况下
+                "description": description,
+                "file_url": f"/files/{safe_filename}"
+            }
+            
+        except Exception as e:
+            # 清理失败的上传
+            if os.path.exists(save_path):
+                os.remove(save_path)
+            raise HTTPException(status_code=500, detail=f"文件处理失败: {str(e)}")
+            
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"上传处理失败: {str(e)}")
 
 async def is_file_exist(phone : str, file_name : str):
     history_dir = './static/history'  # 假设历史文件存储在 history 目录下
