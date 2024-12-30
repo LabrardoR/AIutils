@@ -278,10 +278,23 @@ async def generate_mindmap(token : str ,text: str = Body(..., embed=True)):
         )
 
 @api_ai.post("/upload_file", description="上传图片到指定历史会话并返回描述")
-async def upload_file(token: str, file_name: str = Body(..., embed=True), file: UploadFile = File(...)):
+async def upload_file(token: str, file_name: str = Body(default=None), file: UploadFile = File(...)):
     try:
         current_user = get_current_user(token)
-        file_path = await is_file_exist(current_user.phone, file_name)
+        
+        # 如果file_name为空，创建新的历史记录文件
+        if not file_name:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            history_dir = './static/history'
+            if not os.path.exists(history_dir):
+                os.makedirs(history_dir)
+            file_name = f"{current_user.phone}_{timestamp}.json"
+            file_path = os.path.join(history_dir, file_name)
+            # 创建新的空历史记录
+            with open(file_path, 'w', encoding='utf-8') as f:
+                json.dump([], f)
+        else:
+            file_path = await is_file_exist(current_user.phone, file_name)
         
         # 验证文件类型
         allowed_extensions = {'.jpg', '.jpeg', '.png', '.gif'}
@@ -334,6 +347,7 @@ async def upload_file(token: str, file_name: str = Body(..., embed=True), file: 
                 
             return {
                 "message": "上传成功",
+                "file_name": file_name,  # 返回文件名，特别是在新创建的情况下
                 "description": description,
                 "image_url": f"/files/{safe_filename}"
             }
