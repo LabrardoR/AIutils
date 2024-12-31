@@ -8,7 +8,7 @@ import tiktoken
 class ClaudeChat(ChatStrategy):
     def __init__(self):
         self.api_key = config.claude_key
-        self.client = AsyncOpenAI(api_key=self.api_key, base_url="https://chatapi.zjt66.top/v1")
+        self.client = AsyncOpenAI(api_key=self.api_key, base_url="https://aihubmix.com/v1")
         # 使用 GPT-4 的分词器来估算token，因为它与Claude的分词方式相似
         self.tokenizer = tiktoken.encoding_for_model("gpt-4")
 
