@@ -170,3 +170,7 @@ static/
 
 
 ./app/llm/api.json
+
+.env
+secret.py
+__pycache__/
